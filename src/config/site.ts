@@ -22,11 +22,11 @@ export const siteConfig = {
    */
   contact: {
     /** Display phone number, e.g. "+91 98765 43210" */
-    phoneDisplay: "",
+    phoneDisplay: "+91 98480 35587",
     /** Digits only with country code for tel: links, e.g. "+919876543210" */
-    phoneHref: "",
+    phoneHref: "+919848035587",
     /** Digits only with country code (no + or spaces) for WhatsApp, e.g. "919876543210" */
-    whatsappNumber: "",
+    whatsappNumber: "919848035587",
     /** Official email address, e.g. "hello@simharchanaevents.com" */
     email: "",
     /** Official business address or service region */

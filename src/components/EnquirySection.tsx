@@ -95,11 +95,20 @@ export function EnquirySection({
     }
   }
 
+  const whatsappMessageLines = [
+    `Hello ${siteConfig.name}, I would like to enquire about ${
+      selectedEventType || "an upcoming event"
+    }.`,
+    name.trim() ? `Name: ${name.trim()}` : "",
+    phone.trim() ? `Phone: ${phone.trim()}` : "",
+    eventDate ? `Event Date: ${eventDate}` : "",
+    eventLocation.trim() ? `Location: ${eventLocation.trim()}` : "",
+    message.trim() ? `Details: ${message.trim()}` : "",
+  ].filter(Boolean);
+
   const whatsappHref = hasWhatsApp
     ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
-        `Hello ${siteConfig.name}, I would like to enquire about ${
-          selectedEventType || "an upcoming event"
-        }.`
+        whatsappMessageLines.join("\n")
       )}`
     : "";
 
@@ -367,7 +376,7 @@ export function EnquirySection({
                 />
               </div>
 
-              <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="submit"
                   disabled={submitState === "submitting"}
@@ -380,6 +389,26 @@ export function EnquirySection({
                       : "Send Enquiry"}
                   </span>
                 </button>
+                {hasWhatsApp && (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-600/20 px-6 py-3.5 text-sm font-semibold tracking-wide text-emerald-200 transition-all hover:border-emerald-300 hover:bg-emerald-600/35 sm:text-base"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+                {hasPhone && (
+                  <a
+                    href={`tel:${siteConfig.contact.phoneHref}`}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-400/45 px-6 py-3.5 text-sm font-semibold tracking-wide text-gold-300 transition-all hover:border-gold-300 hover:bg-gold-500/10 sm:text-base"
+                  >
+                    <Phone className="h-4 w-4" />
+                    <span>Call Now</span>
+                  </a>
+                )}
               </div>
 
               {submitState === "unconfigured" && (
