@@ -20,8 +20,8 @@ export const siteConfig = {
    * Contact Information — leave empty ("") until confirmed by the client.
    */
   contact: {
-    phoneDisplay: "+91 98480 35587",
-    phoneHref: "+919848035587",
+    phoneDisplay: "+91 99593 57190",
+    phoneHref: "+919959357190",
     whatsappNumber: "919848035587",
     email: "",
     address: "",
