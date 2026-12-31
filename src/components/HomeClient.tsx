@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Services } from "@/components/Services";
-import { Gallery } from "@/components/Gallery";
+import { EventsPreview } from "@/components/EventsPreview";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { HowItWorks } from "@/components/HowItWorks";
 import { FinalCta } from "@/components/FinalCta";
@@ -10,6 +10,14 @@ import { EnquirySection } from "@/components/EnquirySection";
 
 export function HomeClient() {
   const [selectedEventType, setSelectedEventType] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const preset = params.get("event");
+    if (preset) {
+      setSelectedEventType(preset);
+    }
+  }, []);
 
   const handleEnquire = useCallback((serviceName: string) => {
     setSelectedEventType(serviceName);
@@ -28,7 +36,7 @@ export function HomeClient() {
   return (
     <>
       <Services onEnquire={handleEnquire} />
-      <Gallery />
+      <EventsPreview />
       <WhyChooseUs />
       <HowItWorks />
       <FinalCta />

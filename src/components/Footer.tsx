@@ -73,7 +73,7 @@ export function Footer() {
             <ul className="mt-5 space-y-3 text-sm font-light">
               <li>
                 <Link
-                  href="#services"
+                  href="/#services"
                   className="transition-colors hover:text-antique-gold-light"
                 >
                   Weddings &amp; Pre-Wedding
@@ -81,7 +81,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="#services"
+                  href="/#services"
                   className="transition-colors hover:text-antique-gold-light"
                 >
                   Traditional Functions
@@ -89,7 +89,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="#services"
+                  href="/#services"
                   className="transition-colors hover:text-antique-gold-light"
                 >
                   Birthdays &amp; Milestones
@@ -97,7 +97,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="#services"
+                  href="/#services"
                   className="transition-colors hover:text-antique-gold-light"
                 >
                   Corporate &amp; Musical Events
@@ -105,7 +105,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="#services"
+                  href="/#services"
                   className="transition-colors hover:text-antique-gold-light"
                 >
                   Special Arrangements
@@ -188,7 +188,15 @@ export function Footer() {
           <p>
             &copy; {currentYear} {siteConfig.name}. All rights reserved.
           </p>
-          <p>simharchanaevents.com</p>
+          <div className="flex items-center gap-5">
+            <Link
+              href="/admin"
+              className="transition-colors hover:text-antique-gold-light"
+            >
+              Admin Prototype
+            </Link>
+            <span>simharchanaevents.com</span>
+          </div>
         </div>
       </div>
     </footer>

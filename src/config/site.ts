@@ -61,9 +61,9 @@ export const socialLinks = [
 export const hasEnquiryEndpoint = Boolean(siteConfig.enquiryEndpoint.trim());
 
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About Us", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/#about" },
+  { label: "Services", href: "/#services" },
+  { label: "Events", href: "/events" },
+  { label: "Contact", href: "/#contact" },
 ] as const;

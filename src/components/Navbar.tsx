@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, MessageCircle, X } from "lucide-react";
 import { hasWhatsApp, navLinks, siteConfig } from "@/config/site";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeHref, setActiveHref] = useState<string>("#home");
+  const [activeHash, setActiveHash] = useState<string>("/");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -19,10 +21,29 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = navLinks.map((l) => l.href.replace("#", ""));
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    if (pathname !== "/") {
+      if (pathname.startsWith("/events")) {
+        setActiveHash("/events");
+      } else {
+        setActiveHash("");
+      }
+      return;
+    }
+
+    setActiveHash("/");
+    const targets = [
+      { id: "home", href: "/" },
+      { id: "about", href: "/#about" },
+      { id: "services", href: "/#services" },
+      { id: "events-preview", href: "/events" },
+      { id: "contact", href: "/#contact" },
+    ];
+
+    const elements = targets
+      .map((t) => ({ ...t, el: document.getElementById(t.id) }))
+      .filter((t): t is { id: string; href: string; el: HTMLElement } =>
+        Boolean(t.el)
+      );
 
     if (elements.length === 0) return;
 
@@ -31,16 +52,15 @@ export function Navbar() {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveHref(`#${visible[0].target.id}`);
-        }
+        const match = targets.find((t) => t.id === visible[0]?.target.id);
+        if (match) setActiveHash(match.href);
       },
       { rootMargin: "-35% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] }
     );
 
-    elements.forEach((el) => observer.observe(el));
+    elements.forEach((item) => observer.observe(item.el));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -70,9 +90,8 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[88px] lg:px-12">
-        {/* Left: Brand Logo */}
         <Link
-          href="#home"
+          href="/"
           className="flex shrink-0 items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
           aria-label={`${siteConfig.name} — Home`}
         >
@@ -96,13 +115,12 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Centre: Primary Navigation */}
         <nav
           className="hidden items-center gap-8 lg:flex xl:gap-10"
           aria-label="Primary navigation"
         >
           {navLinks.map((link) => {
-            const isActive = activeHref === link.href;
+            const isActive = activeHash === link.href;
             return (
               <Link
                 key={link.href}
@@ -125,7 +143,6 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right: Actions */}
         <div className="hidden items-center gap-4 lg:flex">
           {hasWhatsApp && (
             <a
@@ -139,14 +156,13 @@ export function Navbar() {
             </a>
           )}
           <Link
-            href="#contact"
+            href="/#contact"
             className="inline-flex items-center justify-center bg-antique-gold px-6 py-3 text-[11px] font-medium tracking-[0.2em] text-soft-white uppercase transition-colors hover:bg-antique-gold-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-antique-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
           >
             Enquire Now
           </Link>
         </div>
 
-        {/* Mobile menu toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -163,7 +179,6 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           id="mobile-menu"
@@ -174,7 +189,7 @@ export function Navbar() {
             aria-label="Mobile navigation"
           >
             {navLinks.map((link) => {
-              const isActive = activeHref === link.href;
+              const isActive = activeHash === link.href;
               return (
                 <Link
                   key={link.href}
@@ -197,7 +212,7 @@ export function Navbar() {
 
           <div className="mx-auto mt-6 flex max-w-md flex-col gap-3">
             <Link
-              href="#contact"
+              href="/#contact"
               onClick={() => setMobileOpen(false)}
               className="flex w-full items-center justify-center bg-antique-gold px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-soft-white uppercase transition-colors hover:bg-antique-gold-dark"
             >
