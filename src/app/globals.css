@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy-950: #050b18;
+  --color-navy-900: #091328;
+  --color-navy-800: #0f1f40;
+  --color-navy-700: #172d59;
+
+  --color-gold-300: #f6dc93;
+  --color-gold-400: #e5be5f;
+  --color-gold-500: #d4a843;
+  --color-gold-600: #b38620;
+  --color-gold-700: #8c6514;
+
+  --color-maroon-700: #a3172e;
+  --color-maroon-800: #7c1122;
+  --color-maroon-900: #4d0814;
+
+  --color-ivory-50: #fdfbf7;
+  --color-ivory-100: #fbf7ef;
+  --color-ivory-200: #e8dfcc;
+  --color-ivory-300: #c8bfa9;
+  --color-ivory-400: #a79e89;
+
+  --font-serif: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+}
+
+body {
+  background-color: #050b18;
+  color: #fbf7ef;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: rgba(212, 168, 67, 0.35);
+  color: #fdfbf7;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #f6dc93 0%, #d4a843 45%, #b38620 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.gold-divider::before,
+.gold-divider::after {
+  content: "";
+  height: 1px;
+  width: 3.5rem;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.75), transparent);
+}
+
+.royal-card {
+  background: linear-gradient(160deg, rgba(15, 31, 64, 0.75) 0%, rgba(9, 19, 40, 0.92) 100%);
+  border: 1px solid rgba(212, 168, 67, 0.18);
+  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.royal-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(229, 190, 95, 0.5);
+  box-shadow: 0 20px 40px -24px rgba(212, 168, 67, 0.28);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-delay-1 {
+  animation-delay: 0.12s;
+}
+
+.animate-delay-2 {
+  animation-delay: 0.24s;
+}
+
+.animate-delay-3 {
+  animation-delay: 0.36s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
+  .royal-card {
+    transition: none;
+  }
+}
