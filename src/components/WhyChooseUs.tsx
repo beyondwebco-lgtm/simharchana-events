@@ -1,59 +1,34 @@
-import { Compass, Eye, Layers, Lightbulb } from "lucide-react";
 import { whyChooseUsValues } from "@/data/services";
-
-function ValueIcon({
-  name,
-}: {
-  name: (typeof whyChooseUsValues)[number]["icon"];
-}) {
-  const cls = "h-6 w-6 text-gold-300";
-  switch (name) {
-    case "compass":
-      return <Compass className={cls} />;
-    case "lightbulb":
-      return <Lightbulb className={cls} />;
-    case "eye":
-      return <Eye className={cls} />;
-    case "layers":
-      return <Layers className={cls} />;
-  }
-}
 
 export function WhyChooseUs() {
   return (
-    <section className="relative overflow-hidden bg-navy-950 py-20 sm:py-28">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-maroon-800/15 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="border-y border-hairline bg-cream py-24 sm:py-32">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold tracking-[0.26em] text-gold-400 uppercase sm:text-sm">
-            Why Choose Us
-          </p>
-          <h2 className="mt-3 font-serif text-3xl font-bold text-ivory-50 sm:text-4xl">
-            Values That Guide Every Celebration
+          <p className="editorial-label">The Simharchana Approach</p>
+          <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.14] text-charcoal sm:text-5xl">
+            Thoughtful Details.
+            <span className="mt-1 block italic font-normal text-charcoal/90">
+              Memorable Celebrations.
+            </span>
           </h2>
-          <div className="gold-divider mt-5">
-            <span className="h-2 w-2 rotate-45 bg-gold-400" />
-          </div>
+          <div className="editorial-divider mx-auto mt-7" />
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {whyChooseUsValues.map((value) => (
+        <div className="mt-16 grid gap-10 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:gap-8">
+          {whyChooseUsValues.map((item) => (
             <div
-              key={value.title}
-              className="royal-card flex flex-col items-start rounded-2xl p-7"
+              key={item.number}
+              className="flex flex-col border-t border-antique-gold/55 pt-7"
             >
-              <div className="mb-5 flex h-13 w-13 items-center justify-center rounded-full border border-gold-400/35 bg-navy-800/90 shadow-inner">
-                <ValueIcon name={value.icon} />
-              </div>
-              <h3 className="font-serif text-lg font-semibold leading-snug text-ivory-50">
-                {value.title}
+              <span className="font-serif text-3xl font-light italic text-antique-gold-dark">
+                {item.number}
+              </span>
+              <h3 className="mt-4 font-serif text-2xl font-medium leading-snug text-charcoal">
+                {item.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-ivory-300">
-                {value.description}
+              <p className="mt-3 text-sm font-light leading-[1.8] text-warm-grey">
+                {item.description}
               </p>
             </div>
           ))}

@@ -3,120 +3,219 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { navLinks, siteConfig } from "@/config/site";
+import { Menu, MessageCircle, X } from "lucide-react";
+import { hasWhatsApp, navLinks, siteConfig } from "@/config/site";
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>("#home");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    const sectionIds = navLinks.map((l) => l.href.replace("#", ""));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveHref(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: [0.1, 0.25, 0.5] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileOpen]);
 
+  const whatsappHref = hasWhatsApp
+    ? `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(
+        `Hello ${siteConfig.name}, I would like to enquire about an upcoming celebration.`
+      )}`
+    : "";
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
         scrolled || mobileOpen
-          ? "border-b border-gold-500/20 bg-navy-950/95 shadow-lg shadow-black/40 backdrop-blur-md"
-          : "bg-gradient-to-b from-navy-950/90 via-navy-950/55 to-transparent"
+          ? "border-hairline bg-ivory/98 shadow-[0_6px_28px_-18px_rgba(27,28,27,0.18)] backdrop-blur-md"
+          : "border-hairline/70 bg-ivory/95 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-[1380px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[88px] lg:px-12">
+        {/* Left: Brand Logo */}
         <Link
           href="#home"
-          className="flex shrink-0 items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 rounded-lg"
+          className="flex shrink-0 items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
           aria-label={`${siteConfig.name} — Home`}
         >
-          <span className="relative h-12 w-12 overflow-hidden rounded-full border border-gold-400/70 bg-ivory-50 shadow-md shadow-gold-500/20 sm:h-14 sm:w-14">
+          <span className="relative h-12 w-12 overflow-hidden rounded-full border border-antique-gold/50 bg-white sm:h-[52px] sm:w-[52px]">
             <Image
               src="/images/logo.jpeg"
               alt={`${siteConfig.name} logo`}
               fill
-              sizes="56px"
+              sizes="52px"
               className="object-contain p-0.5"
               priority
             />
           </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-serif text-base font-bold tracking-[0.12em] text-gold-300 sm:text-lg">
-              SIMHARCHANA
+          <span className="flex flex-col leading-none">
+            <span className="font-serif text-lg font-semibold tracking-[0.06em] text-charcoal sm:text-xl">
+              Simharchana
             </span>
-            <span className="text-[11px] font-semibold tracking-[0.28em] text-ivory-200 sm:text-xs">
-              EVENTS
+            <span className="mt-1 text-[10px] font-medium tracking-[0.28em] text-antique-gold-dark uppercase">
+              Events
             </span>
           </span>
         </Link>
 
+        {/* Centre: Primary Navigation */}
         <nav
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-8 lg:flex xl:gap-10"
           aria-label="Primary navigation"
         >
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium tracking-wide text-ivory-200 transition-colors hover:text-gold-300 focus:outline-none focus-visible:text-gold-300"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <Link
-            href="#contact"
-            className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-semibold text-navy-950 shadow-lg shadow-gold-500/20 transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950"
-          >
-            Plan Your Event
-          </Link>
+          {navLinks.map((link) => {
+            const isActive = activeHref === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative py-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors focus:outline-none focus-visible:text-antique-gold-dark ${
+                  isActive
+                    ? "text-charcoal"
+                    : "text-warm-grey hover:text-charcoal"
+                }`}
+              >
+                {link.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0 h-px bg-antique-gold transition-all duration-300 ${
+                    isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
+        {/* Right: Actions */}
+        <div className="hidden items-center gap-4 lg:flex">
+          {hasWhatsApp && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline text-warm-grey transition-colors hover:border-antique-gold hover:text-antique-gold-dark focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={1.6} />
+            </a>
+          )}
+          <Link
+            href="#contact"
+            className="inline-flex items-center justify-center bg-antique-gold px-6 py-3 text-[11px] font-medium tracking-[0.2em] text-soft-white uppercase transition-colors hover:bg-antique-gold-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-antique-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+          >
+            Enquire Now
+          </Link>
+        </div>
+
+        {/* Mobile menu toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold-500/30 bg-navy-900/80 text-gold-300 transition-colors hover:border-gold-400 hover:bg-navy-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center border border-hairline bg-ivory text-charcoal transition-colors hover:border-antique-gold hover:text-antique-gold-dark focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold lg:hidden"
           aria-expanded={mobileOpen}
           aria-controls="mobile-menu"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileOpen ? (
+            <X className="h-5 w-5" strokeWidth={1.5} />
+          ) : (
+            <Menu className="h-5 w-5" strokeWidth={1.5} />
+          )}
         </button>
       </div>
 
+      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           id="mobile-menu"
-          className="border-t border-gold-500/15 bg-navy-950/98 px-4 pb-8 pt-4 shadow-2xl lg:hidden"
+          className="border-t border-hairline bg-ivory px-6 pb-9 pt-5 shadow-xl lg:hidden"
         >
-          <nav className="mx-auto flex max-w-md flex-col gap-1" aria-label="Mobile navigation">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-4 py-3 text-base font-medium text-ivory-100 transition-colors hover:bg-navy-800 hover:text-gold-300"
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div className="pt-4">
-              <Link
-                href="#contact"
-                onClick={() => setMobileOpen(false)}
-                className="flex w-full items-center justify-center rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-500 px-6 py-3.5 text-base font-semibold text-navy-950 shadow-lg shadow-gold-500/20 transition-all hover:brightness-110"
-              >
-                Plan Your Event
-              </Link>
-            </div>
+          <nav
+            className="mx-auto flex max-w-md flex-col divide-y divide-hairline/70"
+            aria-label="Mobile navigation"
+          >
+            {navLinks.map((link) => {
+              const isActive = activeHref === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-between py-4 text-xs font-medium tracking-[0.22em] uppercase transition-colors ${
+                    isActive
+                      ? "text-antique-gold-dark"
+                      : "text-charcoal hover:text-antique-gold-dark"
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  {isActive && (
+                    <span className="h-1 w-6 bg-antique-gold" aria-hidden="true" />
+                  )}
+                </Link>
+              );
+            })}
           </nav>
+
+          <div className="mx-auto mt-6 flex max-w-md flex-col gap-3">
+            <Link
+              href="#contact"
+              onClick={() => setMobileOpen(false)}
+              className="flex w-full items-center justify-center bg-antique-gold px-6 py-3.5 text-xs font-medium tracking-[0.22em] text-soft-white uppercase transition-colors hover:bg-antique-gold-dark"
+            >
+              Enquire Now
+            </Link>
+            {hasWhatsApp && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="flex w-full items-center justify-center gap-2 border border-hairline bg-cream px-6 py-3 text-xs font-medium tracking-[0.18em] text-charcoal uppercase transition-colors hover:border-antique-gold"
+              >
+                <MessageCircle className="h-4 w-4 text-antique-gold-dark" strokeWidth={1.6} />
+                <span>WhatsApp</span>
+              </a>
+            )}
+          </div>
         </div>
       )}
     </header>

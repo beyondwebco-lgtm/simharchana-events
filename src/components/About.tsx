@@ -1,107 +1,71 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export function About() {
   return (
-    <section
-      id="about"
-      className="relative overflow-hidden bg-navy-950 py-20 sm:py-28"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-maroon-800/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-gold-500/10 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <section id="about" className="bg-ivory py-24 sm:py-32 lg:py-36">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
+        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
+          {/* Editorial Image Composition */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-xl">
-              <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-7 overflow-hidden rounded-2xl border border-gold-500/30 bg-navy-900 shadow-2xl shadow-black/50">
-                  <div className="relative aspect-[4/5]">
-                    <Image
-                      src="/images/green-gold-ceremony.jpeg"
-                      alt="Emerald and gold traditional Indian ceremony stage with floral rangoli"
-                      fill
-                      sizes="(max-width: 1024px) 60vw, 30vw"
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-5 flex flex-col justify-between gap-4">
-                  <div className="overflow-hidden rounded-2xl border border-gold-500/25 bg-navy-900 shadow-xl shadow-black/40">
-                    <div className="relative aspect-square">
-                      <Image
-                        src="/images/haldi-flower-shower.jpeg"
-                        alt="Vibrant Haldi celebration surrounded by marigold flowers"
-                        fill
-                        sizes="(max-width: 1024px) 40vw, 20vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-gold-400/35 bg-gradient-to-br from-navy-800 to-maroon-900/70 p-4 text-center shadow-xl">
-                    <div className="relative mb-2 h-16 w-16 overflow-hidden rounded-full border border-gold-400/60 bg-ivory-50">
-                      <Image
-                        src="/images/logo.jpeg"
-                        alt={`${siteConfig.name} emblem`}
-                        fill
-                        sizes="64px"
-                        className="object-contain p-0.5"
-                      />
-                    </div>
-                    <p className="font-serif text-xs font-semibold tracking-wider text-gold-300 uppercase">
-                      Tradition &amp; Grandeur
-                    </p>
-                  </div>
+            <div className="relative mx-auto max-w-lg pb-12 pr-8 sm:pb-16 sm:pr-14">
+              <div className="relative aspect-[4/5] overflow-hidden border border-hairline bg-cream">
+                <Image
+                  src="/images/green-gold-ceremony.jpeg"
+                  alt="Emerald and gold traditional Indian ceremony stage with brass elephants and floral rangoli"
+                  fill
+                  sizes="(max-width: 1024px) 90vw, 42vw"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="absolute bottom-0 right-0 w-[46%] overflow-hidden border-4 border-ivory bg-cream shadow-[0_18px_40px_-22px_rgba(27,28,27,0.35)]">
+                <div className="relative aspect-square">
+                  <Image
+                    src="/images/haldi-flower-shower.jpeg"
+                    alt="Warm family celebration surrounded by fresh marigold flowers"
+                    fill
+                    sizes="(max-width: 1024px) 42vw, 20vw"
+                    className="object-cover"
+                  />
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Editorial Copy */}
           <div className="lg:col-span-6">
-            <p className="text-xs font-semibold tracking-[0.26em] text-gold-400 uppercase sm:text-sm">
-              About Us
-            </p>
-            <h2 className="mt-3 font-serif text-3xl font-bold leading-tight text-ivory-50 sm:text-4xl">
-              Crafting Celebrations Filled With Warmth, Colour &amp; Grace
+            <p className="editorial-label">The Art of Celebration</p>
+            <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.12] text-charcoal sm:text-5xl lg:text-[3.4rem]">
+              Every Occasion Deserves
+              <span className="mt-1 block italic font-normal text-charcoal/90">
+                a Beautiful Story
+              </span>
             </h2>
-            <div className="mt-5 h-0.5 w-20 bg-gradient-to-r from-gold-400 to-maroon-700" />
+            <div className="editorial-divider mt-7" />
 
-            <div className="mt-6 space-y-5 text-base leading-relaxed text-ivory-200 sm:text-lg">
+            <div className="mt-8 space-y-5 text-[15px] font-light leading-[1.9] text-warm-grey sm:text-base">
               <p>
-                <strong className="font-semibold text-gold-300">
-                  {siteConfig.name}
-                </strong>{" "}
-                is dedicated to helping families, couples, and organisations
-                celebrate life&apos;s meaningful occasions with creativity,
-                care, and thoughtful attention to detail.
+                At {siteConfig.name}, we believe every celebration is personal.
+                From traditional ceremonies to lively gatherings, we help bring
+                your ideas together to create moments you and your loved ones
+                will remember.
               </p>
               <p>
-                Whether you are welcoming guests to a sacred traditional
-                ceremony, a vibrant wedding festivity, a joyful milestone
-                gathering, or an energetic musical evening, we shape every stage,
-                floral arrangement, lighting detail, and grand entry around your
-                celebration&apos;s unique spirit.
-              </p>
-              <p className="font-serif text-sm italic text-gold-300/90 sm:text-base">
-                &ldquo;{siteConfig.tagline}&rdquo;
+                Through thoughtful planning, understated creativity, and
+                careful attention to detail, we shape stages, floral styling,
+                lighting, and special arrangements around the tone and meaning
+                of your occasion.
               </p>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-10">
               <Link
                 href="#services"
-                className="inline-flex items-center gap-2 rounded-full border border-gold-400/50 px-6 py-3 text-sm font-semibold text-gold-300 transition-all hover:border-gold-300 hover:bg-gold-500/10"
+                className="inline-flex items-center justify-center border border-charcoal px-8 py-3.5 text-[11px] font-medium tracking-[0.22em] text-charcoal uppercase transition-colors hover:border-antique-gold hover:bg-antique-gold hover:text-soft-white focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
               >
-                <span>View Our Services</span>
-                <ArrowRight className="h-4 w-4" />
+                Discover Our Services
               </Link>
             </div>
           </div>

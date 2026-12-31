@@ -5,23 +5,9 @@ export interface EventService {
   name: string;
   category: ServiceCategory;
   description: string;
-  icon:
-    | "music"
-    | "heart"
-    | "crown"
-    | "sun"
-    | "cake"
-    | "award"
-    | "sparkles"
-    | "flower"
-    | "gem"
-    | "briefcase"
-    | "party"
-    | "mic"
-    | "carriage"
-    | "car"
-    | "door"
-    | "disc";
+  image: string;
+  alt: string;
+  isIllustrative?: boolean;
 }
 
 export const celebrationServices: EventService[] = [
@@ -30,96 +16,110 @@ export const celebrationServices: EventService[] = [
     name: "Sangeet",
     category: "celebrations",
     description:
-      "Lively musical evenings with stage lighting, sound arrangements, and celebratory decor designed for family performances and dancing.",
-    icon: "music",
+      "Joyful evenings filled with live music, family performances, warm lighting, and tasteful stage styling.",
+    image: "/images/cultural-dhol-stage.jpeg",
+    alt: "Festive traditional dhol performance on a floral marigold stage",
   },
   {
     id: "pre-wedding-events",
     name: "Pre-Wedding Events",
     category: "celebrations",
     description:
-      "Thoughtfully styled engagements, bridal showers, and pre-wedding gatherings tailored to reflect the couple's story and traditions.",
-    icon: "heart",
+      "Intimate engagements and pre-wedding gatherings thoughtfully designed around your story and traditions.",
+    image: "/images/night-walkway.jpeg",
+    alt: "Illuminated evening walkway prepared for a pre-wedding celebration",
   },
   {
     id: "marriage-events",
     name: "Marriage Events",
     category: "celebrations",
     description:
-      "Complete wedding decor, mandap styling, ceremonial seating, and coordination crafted for timeless Indian marriage celebrations.",
-    icon: "crown",
+      "Timeless wedding decor, ceremonial seating, mandap styling, and seamless coordination for your big day.",
+    image: "/images/wedding-procession.jpeg",
+    alt: "Traditional Indian wedding procession with ceremonial palanquin",
   },
   {
     id: "haldi-functions",
     name: "Haldi Functions",
     category: "celebrations",
     description:
-      "Vibrant marigold backdrops, floral arrangements, brass urulis, and joyful setups that frame every colourful Haldi moment.",
-    icon: "sun",
+      "Sunlit marigold backdrops, fresh florals, and brass details crafted for vibrant, joyful Haldi rituals.",
+    image: "/images/haldi-flower-shower.jpeg",
+    alt: "Joyful family Haldi celebration framed by marigold blooms",
   },
   {
     id: "birthday-celebrations",
     name: "Birthday Celebrations",
     category: "celebrations",
     description:
-      "Creative themes, elegant balloon and floral installations, and warm lighting for memorable milestone and family birthdays.",
-    icon: "cake",
+      "Refined themes, elegant floral and balloon styling, and warm ambiance for milestone and family birthdays.",
+    image: "/images/birthday-setup.jpg",
+    alt: "Illustrative birthday celebration setup with floral accents and warm lighting",
+    isIllustrative: true,
   },
   {
     id: "retirement-functions",
     name: "Retirement Functions",
     category: "celebrations",
     description:
-      "Dignified and heartfelt celebrations honouring cherished careers with tasteful stage styling, seating, and warm hospitality.",
-    icon: "award",
+      "Graceful, heartfelt gatherings honouring cherished careers with dignified stage decor and warm hospitality.",
+    image: "/images/hero-wedding.jpg",
+    alt: "Illustrative elegant banquet hall with warm chandeliers and floral stage",
+    isIllustrative: true,
   },
   {
     id: "sashti-poorthi",
     name: "Sashti Poorthi Celebrations",
     category: "celebrations",
     description:
-      "Traditional floral setups, sacred ritual stages, and serene decor honouring sixty wonderful years of life and togetherness.",
-    icon: "sparkles",
+      "Serene traditional setups and sacred ritual staging celebrating sixty meaningful years together.",
+    image: "/images/ritual-stage.jpeg",
+    alt: "Traditional golden canopy ritual stage adorned with fresh floral strings",
   },
   {
     id: "half-saree-functions",
     name: "Half Saree Functions",
     category: "celebrations",
     description:
-      "Graceful South Indian ceremonial backdrops, fresh flower garlands, and festive entrance decor for Langa Voni celebrations.",
-    icon: "flower",
+      "Elegant South Indian ceremonial backdrops, floral garlands, and welcoming decor for Langa Voni celebrations.",
+    image: "/images/green-gold-ceremony.jpeg",
+    alt: "Emerald and gold traditional ceremony stage with brass elephants and rangoli",
   },
   {
     id: "dhoti-functions",
     name: "Dhoti Functions",
     category: "celebrations",
     description:
-      "Classic traditional stage styling, marigold installations, and welcoming family seating for joyous Dhoti ceremonies.",
-    icon: "gem",
+      "Classic marigold stage installations and traditional seating styled with warmth for Dhoti ceremonies.",
+    image: "/images/rangoli-ceremony.jpeg",
+    alt: "Colourful marigold backdrop and floral rangoli prepared for a traditional ceremony",
   },
   {
     id: "corporate-events",
     name: "Corporate Events",
     category: "celebrations",
     description:
-      "Polished stage design, lighting, audio arrangements, and venue styling suited for conferences, launches, and company gatherings.",
-    icon: "briefcase",
+      "Polished venue styling, stage design, and audio arrangements suited for launches, meetings, and galas.",
+    image: "/images/floral-throne.jpeg",
+    alt: "Cleanly styled event stage framed by a circular floral arch",
   },
   {
     id: "bachelor-parties",
     name: "Bachelor Parties",
     category: "celebrations",
     description:
-      "Energetic lighting, themed party setups, music, and stylish ambiance curated for unforgettable nights with close friends.",
-    icon: "party",
+      "Stylish evening setups, ambient lighting, and lively music curated for memorable nights with close friends.",
+    image: "/images/ritual-rangoli.jpeg",
+    alt: "Lively festive celebration surrounded by family and guests",
   },
   {
     id: "musical-events",
     name: "Musical Events",
     category: "celebrations",
     description:
-      "Live concert staging, microphone and sound coordination, and dynamic spotlights built for singers, orchestras, and cultural shows.",
-    icon: "mic",
+      "Concert-ready staging, sound coordination, and lighting built for live singers, orchestras, and cultural shows.",
+    image: "/images/musical-night.jpeg",
+    alt: "Live singers and musicians performing on a lit concert stage",
   },
 ];
 
@@ -129,32 +129,37 @@ export const specialArrangements: EventService[] = [
     name: "Buggy Arrangements",
     category: "arrangements",
     description:
-      "Royal decorated buggies and ceremonial seating designed to turn bridal, groom, and family arrivals into captivating moments.",
-    icon: "carriage",
+      "Ornately dressed buggies and royal seating designed for graceful bridal, groom, and family processions.",
+    image: "/images/golden-procession.jpeg",
+    alt: "Royal golden procession throne carried during a wedding celebration",
   },
   {
     id: "vintage-cars",
     name: "Vintage Cars",
     category: "arrangements",
     description:
-      "Classic vintage car arrangements adorned with fresh floral accents for an unmistakably timeless wedding arrival.",
-    icon: "car",
+      "Classic vintage cars adorned with fresh floral garlands for an unmistakably timeless arrival.",
+    image: "/images/vintage-car.jpg",
+    alt: "Illustrative ivory vintage wedding car decorated with marigold and rose garlands",
+    isIllustrative: true,
   },
   {
     id: "grand-entries",
     name: "Grand Entries",
     category: "arrangements",
     description:
-      "Statement procession entries featuring floral walkways, cold pyros, low-fog effects, palanquins, and ceremonial thrones.",
-    icon: "door",
+      "Statement entrances pairing floral walkways, palanquins, low-fog effects, and warm celebratory sparkles.",
+    image: "/images/smoke-wedding-entry.jpeg",
+    alt: "Couple making a grand wedding entry amidst low fog and warm sparklers",
   },
   {
     id: "dance-floor-arrangements",
     name: "Dance Floor Arrangements",
     category: "arrangements",
     description:
-      "Illuminated dance floors paired with festive lighting and music setups to keep celebrations lively well into the night.",
-    icon: "disc",
+      "Curated dance floors with refined lighting and sound setups that keep the celebration alive into the night.",
+    image: "/images/haldi-stage.jpeg",
+    alt: "Vibrant draped celebration stage with floral lotus installation",
   },
 ];
 
@@ -165,54 +170,50 @@ export const allServices: EventService[] = [
 
 export const whyChooseUsValues = [
   {
-    title: "Personalised event planning",
-    description:
-      "Every occasion is shaped around your family traditions, preferences, and vision rather than a one-size-fits-all template.",
-    icon: "compass" as const,
+    number: "01",
+    title: "Personalised Planning",
+    description: "Ideas and arrangements shaped around your occasion.",
   },
   {
-    title: "Creative celebration ideas",
-    description:
-      "Fresh themes, vibrant floral styling, and engaging entry concepts that give each ceremony its own distinctive character.",
-    icon: "lightbulb" as const,
+    number: "02",
+    title: "Creative Celebrations",
+    description: "A thoughtful combination of tradition and creativity.",
   },
   {
-    title: "Attention to detail",
+    number: "03",
+    title: "Attention to Detail",
     description:
-      "Thoughtful care across stage composition, lighting, seating, and finishing touches so your celebration feels cohesive and refined.",
-    icon: "eye" as const,
+      "Careful consideration of the elements that make an event special.",
   },
   {
-    title: "Arrangements for traditional and modern events",
+    number: "04",
+    title: "A Range of Occasions",
     description:
-      "From sacred rituals and family ceremonies to musical nights and contemporary parties, setups honor both heritage and modern style.",
-    icon: "layers" as const,
+      "Support for traditional functions, weddings, and modern celebrations.",
   },
 ];
 
 export const howItWorksSteps = [
   {
     step: "01",
-    title: "Share Your Event Details",
-    description:
-      "Tell us about your occasion, preferred date, venue, and the services you are exploring.",
+    title: "Share Your Occasion",
+    description: "Tell us about your event and what you have in mind.",
   },
   {
     step: "02",
     title: "Discuss Your Ideas",
     description:
-      "We talk through your vision, themes, cultural rituals, and special arrangements that matter most to you.",
+      "Share your requirements and explore suitable arrangements.",
   },
   {
     step: "03",
-    title: "Plan the Arrangements",
-    description:
-      "Together we finalize the stage styling, decor concepts, lighting, and entry details tailored for your celebration.",
+    title: "Plan the Details",
+    description: "Bring the elements of your celebration together.",
   },
   {
     step: "04",
-    title: "Celebrate Your Special Day",
+    title: "Celebrate the Moment",
     description:
-      "Enjoy the moment with your loved ones while every thoughtfully prepared element comes together on stage.",
+      "Enjoy your special occasion with the people who matter.",
   },
 ];

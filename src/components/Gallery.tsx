@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import {
   galleryCategories,
   galleryItems,
@@ -25,7 +25,9 @@ export function Gallery() {
 
   const showPrev = useCallback(() => {
     setLightboxIndex((prev) =>
-      prev === null ? null : (prev - 1 + filteredItems.length) % filteredItems.length
+      prev === null
+        ? null
+        : (prev - 1 + filteredItems.length) % filteredItems.length
     );
   }, [filteredItems.length]);
 
@@ -57,32 +59,28 @@ export function Gallery() {
     lightboxIndex !== null ? filteredItems[lightboxIndex] ?? null : null;
 
   return (
-    <section
-      id="gallery"
-      className="relative border-y border-gold-500/15 bg-navy-900 py-20 sm:py-28"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="gallery" className="bg-ivory py-24 sm:py-32 lg:py-36">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold tracking-[0.26em] text-gold-400 uppercase sm:text-sm">
-            Gallery
-          </p>
-          <h2 className="mt-3 font-serif text-3xl font-bold text-ivory-50 sm:text-4xl lg:text-5xl">
-            Moments &amp; Celebrations
+          <p className="editorial-label">Moments to Remember</p>
+          <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.12] text-charcoal sm:text-5xl lg:text-[3.4rem]">
+            A Glimpse Into
+            <span className="mt-1 block italic font-normal text-charcoal/90">
+              Beautiful Celebrations
+            </span>
           </h2>
-          <div className="gold-divider mt-5">
-            <span className="h-2 w-2 rotate-45 bg-gold-400" />
-          </div>
-          <p className="mt-5 text-base leading-relaxed text-ivory-200 sm:text-lg">
-            Browse glimpses of stage styling, traditional ceremonies, musical
-            nights, and special entries. Items marked{" "}
-            <span className="font-medium text-gold-300">Placeholder</span> are
-            temporary visuals until client photos for those categories are added.
+          <div className="editorial-divider mx-auto mt-7" />
+          <p className="mt-6 text-sm font-light leading-[1.85] text-warm-grey sm:text-base">
+            Curated highlights across weddings, traditional ceremonies, musical
+            evenings, and grand arrangements. Images marked{" "}
+            <span className="font-medium text-charcoal">Illustrative</span> are
+            temporary placeholders.
           </p>
         </div>
 
-        {/* Category filter tabs */}
+        {/* Category Filter Tabs */}
         <div
-          className="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+          className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-b border-hairline pb-4"
           role="tablist"
           aria-label="Gallery categories"
         >
@@ -98,66 +96,75 @@ export function Gallery() {
                   setActiveCategory(category);
                   setLightboxIndex(null);
                 }}
-                className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 ${
+                className={`relative pb-2 text-[11px] font-medium tracking-[0.2em] uppercase transition-colors focus:outline-none focus-visible:text-antique-gold-dark ${
                   isActive
-                    ? "bg-gradient-to-r from-gold-600 via-gold-400 to-gold-500 text-navy-950 shadow-lg shadow-gold-500/20"
-                    : "border border-gold-500/25 bg-navy-950/60 text-ivory-200 hover:border-gold-400/60 hover:text-gold-300"
+                    ? "text-charcoal"
+                    : "text-warm-grey hover:text-charcoal"
                 }`}
               >
                 {category}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 -bottom-[17px] h-[2px] bg-antique-gold transition-opacity duration-300 ${
+                    isActive ? "opacity-100" : "opacity-0"
+                  }`}
+                />
               </button>
             );
           })}
         </div>
 
-        {/* Photo grid */}
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredItems.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLightboxIndex(idx)}
-              className="group relative overflow-hidden rounded-2xl border border-gold-500/20 bg-navy-950 text-left shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
-              aria-label={`View ${item.title} in lightbox`}
-            >
-              <div className="relative aspect-[4/3] w-full overflow-hidden">
-                <Image
-                  src={item.src}
-                  alt={item.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent opacity-85 transition-opacity group-hover:opacity-95" />
+        {/* Editorial Masonry-Inspired Grid */}
+        <div className="mt-12 columns-1 gap-6 space-y-6 sm:columns-2 lg:columns-3">
+          {filteredItems.map((item, idx) => {
+            const isPortrait = idx % 3 === 0 || idx % 5 === 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLightboxIndex(idx)}
+                className="group relative block w-full break-inside-avoid overflow-hidden border border-hairline bg-cream text-left transition-colors duration-300 hover:border-antique-gold/70 focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
+                aria-label={`View ${item.title} in lightbox`}
+              >
+                <div
+                  className={`relative w-full overflow-hidden ${
+                    isPortrait ? "aspect-[4/5]" : "aspect-[4/3]"
+                  }`}
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-obsidian/0 transition-colors duration-500 group-hover:bg-obsidian/45" />
 
-                {item.isPlaceholder && (
-                  <span className="absolute left-3 top-3 rounded-full border border-gold-300/60 bg-navy-950/85 px-3 py-1 text-[11px] font-semibold tracking-wider text-gold-300 uppercase backdrop-blur-sm">
-                    Placeholder
-                  </span>
-                )}
+                  {item.isPlaceholder && (
+                    <span className="absolute left-3 top-3 bg-obsidian/80 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-soft-white uppercase backdrop-blur-sm">
+                      Illustrative
+                    </span>
+                  )}
 
-                <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-gold-400/35 bg-navy-950/70 text-gold-300 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                  <Expand className="h-4 w-4" />
-                </span>
-
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <p className="text-[11px] font-semibold tracking-[0.18em] text-gold-300 uppercase">
-                    {item.category}
-                  </p>
-                  <p className="mt-1 font-serif text-base font-semibold text-ivory-50 sm:text-lg">
-                    {item.title}
-                  </p>
+                  <div className="absolute inset-x-0 bottom-0 translate-y-2 p-6 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                    <p className="text-[10px] font-medium tracking-[0.22em] text-antique-gold-light uppercase">
+                      {item.category}
+                    </p>
+                    <p className="mt-1 font-serif text-xl font-medium text-soft-white">
+                      {item.title}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Lightbox Modal */}
       {activeItem && lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-navy-950/95 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-obsidian/96 p-4 backdrop-blur-sm sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
@@ -167,13 +174,13 @@ export function Gallery() {
             className="relative flex w-full max-w-5xl flex-col items-center"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="mb-4 flex w-full items-center justify-between gap-4">
+            <div className="mb-5 flex w-full items-center justify-between gap-4 border-b border-soft-white/15 pb-4">
               <div>
-                <p className="text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">
+                <p className="text-[10px] font-medium tracking-[0.24em] text-antique-gold-light uppercase">
                   {activeItem.category}
-                  {activeItem.isPlaceholder ? " • Placeholder Image" : ""}
+                  {activeItem.isPlaceholder ? " • Illustrative Image" : ""}
                 </p>
-                <h3 className="mt-0.5 font-serif text-lg font-semibold text-ivory-50 sm:text-2xl">
+                <h3 className="mt-1 font-serif text-2xl font-normal text-soft-white sm:text-3xl">
                   {activeItem.title}
                 </h3>
               </div>
@@ -181,14 +188,14 @@ export function Gallery() {
               <button
                 type="button"
                 onClick={closeLightbox}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-400/40 bg-navy-900 text-ivory-100 transition-colors hover:border-gold-300 hover:text-gold-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-soft-white/25 text-soft-white transition-colors hover:border-antique-gold-light hover:text-antique-gold-light focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold-light"
                 aria-label="Close lightbox"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="relative h-[62vh] w-full overflow-hidden rounded-2xl border border-gold-500/30 bg-black sm:h-[70vh]">
+            <div className="relative h-[62vh] w-full overflow-hidden bg-black sm:h-[70vh]">
               <Image
                 src={activeItem.src}
                 alt={activeItem.alt}
@@ -203,26 +210,26 @@ export function Gallery() {
                   <button
                     type="button"
                     onClick={showPrev}
-                    className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold-400/40 bg-navy-950/80 text-ivory-100 backdrop-blur-sm transition-colors hover:border-gold-300 hover:text-gold-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                    className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-soft-white/30 bg-obsidian/70 text-soft-white transition-colors hover:border-antique-gold-light hover:text-antique-gold-light focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold-light"
                     aria-label="Previous image"
                   >
-                    <ChevronLeft className="h-6 w-6" />
+                    <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
                   </button>
                   <button
                     type="button"
                     onClick={showNext}
-                    className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gold-400/40 bg-navy-950/80 text-ivory-100 backdrop-blur-sm transition-colors hover:border-gold-300 hover:text-gold-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+                    className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-soft-white/30 bg-obsidian/70 text-soft-white transition-colors hover:border-antique-gold-light hover:text-antique-gold-light focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold-light"
                     aria-label="Next image"
                   >
-                    <ChevronRight className="h-6 w-6" />
+                    <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
                   </button>
                 </>
               )}
             </div>
 
-            <p className="mt-4 text-sm text-ivory-300">
-              {lightboxIndex + 1} / {filteredItems.length} — Use arrow keys to
-              navigate or press Escape to close
+            <p className="mt-4 text-[11px] font-light tracking-[0.18em] text-soft-white/65 uppercase">
+              {lightboxIndex + 1} / {filteredItems.length} — Arrow keys to
+              navigate · Esc to close
             </p>
           </div>
         </div>

@@ -1,39 +1,43 @@
 import type { Metadata } from "next";
-import { Cinzel, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Montserrat } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 
-const cinzel = Cinzel({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cinzel",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.domain),
   title: {
-    default: "Simharchana Events | Weddings, Traditional Ceremonies & Celebrations",
+    default: "Simharchana Events | Creating Celebrations Worth Remembering",
     template: "%s | Simharchana Events",
   },
   description:
-    "Simharchana Events brings weddings, Haldi, Sangeet, Sashti Poorthi, Half Saree, Dhoti functions, birthdays, corporate events, musical nights, and grand entries to life.",
+    "From intimate traditions to grand celebrations, Simharchana Events plans weddings, Haldi, Sangeet, Sashti Poorthi, Half Saree, Dhoti functions, birthdays, corporate events, musical nights, and grand entries.",
   keywords: [
     "Simharchana Events",
-    "event planning",
+    "wedding and event planning",
     "Indian weddings",
     "Sangeet",
     "Haldi functions",
     "Sashti Poorthi celebrations",
     "Half Saree functions",
     "Dhoti functions",
+    "birthday celebrations",
+    "retirement functions",
+    "corporate events",
     "musical events",
     "buggy arrangements",
     "vintage cars",
@@ -44,9 +48,9 @@ export const metadata: Metadata = {
     canonical: siteConfig.domain,
   },
   openGraph: {
-    title: "Simharchana Events | Turning Celebrations Into Unforgettable Memories",
+    title: "Simharchana Events | Creating Celebrations Worth Remembering",
     description:
-      "From weddings and traditional ceremonies to musical nights and corporate events, Simharchana Events brings your special moments to life.",
+      "From intimate traditions to grand celebrations, we bring your special moments to life with thoughtful planning and memorable details.",
     url: siteConfig.domain,
     siteName: siteConfig.name,
     locale: "en_IN",
@@ -56,15 +60,15 @@ export const metadata: Metadata = {
         url: "/images/hero-wedding.jpg",
         width: 1200,
         height: 675,
-        alt: "Simharchana Events — Royal Indian Wedding & Celebration Decor",
+        alt: "Simharchana Events — Luxury Indian Wedding and Celebration Planning",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Simharchana Events | Turning Celebrations Into Unforgettable Memories",
+    title: "Simharchana Events | Creating Celebrations Worth Remembering",
     description:
-      "Craft memories, capture celebration moments, and inspire lives.",
+      "From intimate traditions to grand celebrations, we bring your special moments to life with thoughtful planning and memorable details.",
     images: ["/images/hero-wedding.jpg"],
   },
   robots: {
@@ -79,8 +83,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${plusJakarta.variable}`}>
-      <body className="min-h-screen bg-navy-950 text-ivory-100 antialiased">
+    <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`}>
+      <body className="min-h-screen bg-ivory text-charcoal antialiased">
         {children}
       </body>
     </html>

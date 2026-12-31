@@ -2,9 +2,10 @@
 
 import { useCallback, useState } from "react";
 import { Services } from "@/components/Services";
-import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { Gallery } from "@/components/Gallery";
+import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { HowItWorks } from "@/components/HowItWorks";
+import { FinalCta } from "@/components/FinalCta";
 import { EnquirySection } from "@/components/EnquirySection";
 
 export function HomeClient() {
@@ -27,9 +28,10 @@ export function HomeClient() {
   return (
     <>
       <Services onEnquire={handleEnquire} />
-      <WhyChooseUs />
       <Gallery />
+      <WhyChooseUs />
       <HowItWorks />
+      <FinalCta />
       <EnquirySection
         selectedEventType={selectedEventType}
         onEventTypeChange={setSelectedEventType}

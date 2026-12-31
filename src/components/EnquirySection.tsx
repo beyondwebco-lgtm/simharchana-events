@@ -8,7 +8,6 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  Send,
 } from "lucide-react";
 import {
   hasAddress,
@@ -103,7 +102,7 @@ export function EnquirySection({
     phone.trim() ? `Phone: ${phone.trim()}` : "",
     eventDate ? `Event Date: ${eventDate}` : "",
     eventLocation.trim() ? `Location: ${eventLocation.trim()}` : "",
-    message.trim() ? `Details: ${message.trim()}` : "",
+    message.trim() ? `Requirements: ${message.trim()}` : "",
   ].filter(Boolean);
 
   const whatsappHref = hasWhatsApp
@@ -112,49 +111,51 @@ export function EnquirySection({
       )}`
     : "";
 
+  const inputClass =
+    "w-full border-b border-hairline bg-transparent px-0 py-3 text-sm font-light text-charcoal placeholder:text-warm-grey/60 transition-colors focus:border-antique-gold focus:outline-none";
+
+  const labelClass =
+    "block text-[10.5px] font-medium tracking-[0.2em] text-charcoal uppercase";
+
   return (
     <section
       id="contact"
-      className="relative border-t border-gold-500/15 bg-navy-900 py-20 sm:py-28"
+      className="border-t border-hairline bg-cream py-24 sm:py-32 lg:py-36"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-32 bottom-0 h-96 w-96 rounded-full bg-maroon-800/20 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left column: Intro & conditional contact options */}
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
+        <div className="grid gap-16 lg:grid-cols-12 lg:gap-20">
+          {/* Left Column: Editorial Intro & Contact */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold tracking-[0.26em] text-gold-400 uppercase sm:text-sm">
-              Contact &amp; Enquiry
-            </p>
-            <h2 className="mt-3 font-serif text-3xl font-bold leading-tight text-ivory-50 sm:text-4xl">
-              Tell Us About Your Upcoming Celebration
+            <p className="editorial-label">Enquire &amp; Connect</p>
+            <h2 className="mt-5 font-serif text-4xl font-normal leading-[1.12] text-charcoal sm:text-5xl">
+              Begin Planning
+              <span className="mt-1 block italic font-normal text-charcoal/90">
+                Your Celebration
+              </span>
             </h2>
-            <div className="mt-5 h-0.5 w-20 bg-gradient-to-r from-gold-400 to-maroon-700" />
-            <p className="mt-6 text-base leading-relaxed text-ivory-200">
-              Share your event type, preferred date, location, and ideas using
-              the enquiry form. Whether it&apos;s an intimate traditional
-              ceremony or a grand celebration, we&apos;d love to hear what you
-              are planning.
+            <div className="editorial-divider mt-7" />
+            <p className="mt-7 text-[15px] font-light leading-[1.85] text-warm-grey">
+              Share your occasion, preferred date, location, and ideas. You can
+              also reach us directly on WhatsApp or by phone using the details
+              below.
             </p>
 
-            {hasAnyContact ? (
-              <div className="mt-8 space-y-4">
+            {hasAnyContact && (
+              <div className="mt-10 divide-y divide-hairline border-y border-hairline">
                 {hasPhone && (
                   <a
                     href={`tel:${siteConfig.contact.phoneHref}`}
-                    className="royal-card flex items-center gap-4 rounded-xl p-4 text-ivory-100"
+                    className="group flex items-center gap-4 py-5 transition-colors hover:text-antique-gold-dark"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-gold-300">
-                      <Phone className="h-5 w-5" />
-                    </span>
+                    <Phone
+                      className="h-4 w-4 shrink-0 text-antique-gold-dark"
+                      strokeWidth={1.6}
+                    />
                     <div>
-                      <p className="text-xs font-medium tracking-wider text-gold-400 uppercase">
-                        Call Us
+                      <p className="text-[10px] font-medium tracking-[0.22em] text-warm-grey uppercase">
+                        Telephone
                       </p>
-                      <p className="font-medium">
+                      <p className="mt-1 font-serif text-xl text-charcoal group-hover:text-antique-gold-dark">
                         {siteConfig.contact.phoneDisplay ||
                           siteConfig.contact.phoneHref}
                       </p>
@@ -167,16 +168,19 @@ export function EnquirySection({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="royal-card flex items-center gap-4 rounded-xl p-4 text-ivory-100"
+                    className="group flex items-center gap-4 py-5 transition-colors hover:text-antique-gold-dark"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-gold-300">
-                      <MessageCircle className="h-5 w-5" />
-                    </span>
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0 text-antique-gold-dark"
+                      strokeWidth={1.6}
+                    />
                     <div>
-                      <p className="text-xs font-medium tracking-wider text-gold-400 uppercase">
+                      <p className="text-[10px] font-medium tracking-[0.22em] text-warm-grey uppercase">
                         WhatsApp
                       </p>
-                      <p className="font-medium">Chat on WhatsApp</p>
+                      <p className="mt-1 font-serif text-xl text-charcoal group-hover:text-antique-gold-dark">
+                        Message Us on WhatsApp
+                      </p>
                     </div>
                   </a>
                 )}
@@ -184,83 +188,74 @@ export function EnquirySection({
                 {hasEmail && (
                   <a
                     href={`mailto:${siteConfig.contact.email}`}
-                    className="royal-card flex items-center gap-4 rounded-xl p-4 text-ivory-100"
+                    className="group flex items-center gap-4 py-5 transition-colors hover:text-antique-gold-dark"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-gold-300">
-                      <Mail className="h-5 w-5" />
-                    </span>
+                    <Mail
+                      className="h-4 w-4 shrink-0 text-antique-gold-dark"
+                      strokeWidth={1.6}
+                    />
                     <div>
-                      <p className="text-xs font-medium tracking-wider text-gold-400 uppercase">
+                      <p className="text-[10px] font-medium tracking-[0.22em] text-warm-grey uppercase">
                         Email
                       </p>
-                      <p className="font-medium">{siteConfig.contact.email}</p>
+                      <p className="mt-1 text-sm text-charcoal group-hover:text-antique-gold-dark">
+                        {siteConfig.contact.email}
+                      </p>
                     </div>
                   </a>
                 )}
 
                 {hasAddress && (
-                  <div className="royal-card flex items-start gap-4 rounded-xl p-4 text-ivory-100">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-gold-300">
-                      <MapPin className="h-5 w-5" />
-                    </span>
+                  <div className="flex items-start gap-4 py-5">
+                    <MapPin
+                      className="mt-1 h-4 w-4 shrink-0 text-antique-gold-dark"
+                      strokeWidth={1.6}
+                    />
                     <div>
-                      <p className="text-xs font-medium tracking-wider text-gold-400 uppercase">
+                      <p className="text-[10px] font-medium tracking-[0.22em] text-warm-grey uppercase">
                         Address
                       </p>
-                      <p className="font-medium">{siteConfig.contact.address}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-charcoal">
+                        {siteConfig.contact.address}
+                      </p>
                     </div>
                   </div>
                 )}
               </div>
-            ) : (
-              <div className="mt-8 rounded-2xl border border-gold-500/25 bg-navy-950/60 p-5 text-sm leading-relaxed text-ivory-300">
-                <p className="font-semibold text-gold-300">
-                  Direct contact options coming soon
-                </p>
-                <p className="mt-1.5">
-                  Phone, WhatsApp, email, and address links are kept in{" "}
-                  <code className="rounded bg-navy-800 px-1.5 py-0.5 text-xs text-ivory-100">
-                    src/config/site.ts
-                  </code>{" "}
-                  and will appear here automatically once confirmed.
-                </p>
-              </div>
             )}
           </div>
 
-          {/* Right column: Enquiry form */}
+          {/* Right Column: Minimal Editorial Form */}
           <div className="lg:col-span-7">
             <form
               onSubmit={handleSubmit}
-              className="rounded-3xl border border-gold-500/25 bg-navy-950/85 p-6 shadow-2xl shadow-black/40 sm:p-8 lg:p-10"
+              className="border border-hairline bg-ivory p-7 sm:p-10 lg:p-12"
             >
               {!hasEnquiryEndpoint && (
                 <div
                   role="note"
-                  className="mb-6 flex items-start gap-3 rounded-xl border border-gold-400/35 bg-maroon-900/35 p-4 text-sm text-ivory-100"
+                  className="mb-8 flex items-start gap-3 border border-antique-gold/40 bg-cream px-4 py-3.5 text-xs leading-relaxed text-warm-grey"
                 >
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-gold-300" />
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-antique-gold-dark"
+                    strokeWidth={1.6}
+                  />
                   <p>
-                    <strong className="font-semibold text-gold-300">
-                      Form setup pending:
+                    Online form submission is ready to connect via{" "}
+                    <code className="text-charcoal">src/config/site.ts</code>.
+                    You can also send your filled details directly via the{" "}
+                    <strong className="font-medium text-charcoal">
+                      WhatsApp
                     </strong>{" "}
-                    This enquiry form is ready for use once a submission
-                    endpoint is connected in{" "}
-                    <code className="rounded bg-navy-900 px-1.5 py-0.5 text-xs">
-                      src/config/site.ts
-                    </code>
-                    .
+                    button below.
                   </p>
                 </div>
               )}
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-7 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="enquiry-name"
-                    className="mb-2 block text-sm font-medium text-ivory-200"
-                  >
-                    Name <span className="text-gold-400">*</span>
+                  <label htmlFor="enquiry-name" className={labelClass}>
+                    Full Name <span className="text-antique-gold-dark">*</span>
                   </label>
                   <input
                     id="enquiry-name"
@@ -270,16 +265,13 @@ export function EnquirySection({
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     placeholder="Your full name"
-                    className="w-full rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 placeholder-ivory-400/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="enquiry-phone"
-                    className="mb-2 block text-sm font-medium text-ivory-200"
-                  >
-                    Phone number <span className="text-gold-400">*</span>
+                  <label htmlFor="enquiry-phone" className={labelClass}>
+                    Phone Number <span className="text-antique-gold-dark">*</span>
                   </label>
                   <input
                     id="enquiry-phone"
@@ -289,16 +281,13 @@ export function EnquirySection({
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     placeholder="Your contact number"
-                    className="w-full rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 placeholder-ivory-400/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30"
+                    className={inputClass}
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="enquiry-event-type"
-                    className="mb-2 block text-sm font-medium text-ivory-200"
-                  >
-                    Event type <span className="text-gold-400">*</span>
+                  <label htmlFor="enquiry-event-type" className={labelClass}>
+                    Event Type <span className="text-antique-gold-dark">*</span>
                   </label>
                   <select
                     id="enquiry-event-type"
@@ -306,7 +295,7 @@ export function EnquirySection({
                     required
                     value={selectedEventType}
                     onChange={(event) => onEventTypeChange(event.target.value)}
-                    className="w-full rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30"
+                    className={`${inputClass} bg-ivory`}
                   >
                     <option value="">Select an event type</option>
                     {allServices.map((service) => (
@@ -321,11 +310,8 @@ export function EnquirySection({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="enquiry-date"
-                    className="mb-2 block text-sm font-medium text-ivory-200"
-                  >
-                    Event date <span className="text-gold-400">*</span>
+                  <label htmlFor="enquiry-date" className={labelClass}>
+                    Event Date <span className="text-antique-gold-dark">*</span>
                   </label>
                   <input
                     id="enquiry-date"
@@ -334,17 +320,14 @@ export function EnquirySection({
                     required
                     value={eventDate}
                     onChange={(event) => setEventDate(event.target.value)}
-                    className="w-full rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30 [color-scheme:dark]"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              <div className="mt-5">
-                <label
-                  htmlFor="enquiry-location"
-                  className="mb-2 block text-sm font-medium text-ivory-200"
-                >
-                  Event location <span className="text-gold-400">*</span>
+              <div className="mt-7">
+                <label htmlFor="enquiry-location" className={labelClass}>
+                  Event Location <span className="text-antique-gold-dark">*</span>
                 </label>
                 <input
                   id="enquiry-location"
@@ -354,16 +337,13 @@ export function EnquirySection({
                   value={eventLocation}
                   onChange={(event) => setEventLocation(event.target.value)}
                   placeholder="City, venue, or neighbourhood"
-                  className="w-full rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 placeholder-ivory-400/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="mt-5">
-                <label
-                  htmlFor="enquiry-message"
-                  className="mb-2 block text-sm font-medium text-ivory-200"
-                >
-                  Requirements or message
+              <div className="mt-7">
+                <label htmlFor="enquiry-message" className={labelClass}>
+                  Message or Requirements
                 </label>
                 <textarea
                   id="enquiry-message"
@@ -371,42 +351,39 @@ export function EnquirySection({
                   rows={4}
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Share themes, special arrangements, guest count, or anything you have in mind..."
-                  className="w-full resize-y rounded-xl border border-gold-500/25 bg-navy-900 px-4 py-3 text-sm text-ivory-50 placeholder-ivory-400/60 transition-colors focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30"
+                  placeholder="Share themes, special arrangements, or any details you have in mind..."
+                  className={`${inputClass} resize-y`}
                 />
               </div>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <button
                   type="submit"
                   disabled={submitState === "submitting"}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-500 px-8 py-3.5 text-sm font-semibold tracking-wide text-navy-950 shadow-lg shadow-gold-500/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+                  className="inline-flex items-center justify-center bg-charcoal px-8 py-4 text-[11px] font-medium tracking-[0.22em] text-soft-white uppercase transition-colors hover:bg-antique-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-antique-gold disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4" />
-                  <span>
-                    {submitState === "submitting"
-                      ? "Sending..."
-                      : "Send Enquiry"}
-                  </span>
+                  {submitState === "submitting" ? "Sending..." : "Send Enquiry"}
                 </button>
+
                 {hasWhatsApp && (
                   <a
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-600/20 px-6 py-3.5 text-sm font-semibold tracking-wide text-emerald-200 transition-all hover:border-emerald-300 hover:bg-emerald-600/35 sm:text-base"
+                    className="inline-flex items-center justify-center gap-2 border border-antique-gold px-7 py-4 text-[11px] font-medium tracking-[0.2em] text-antique-gold-dark uppercase transition-colors hover:bg-antique-gold hover:text-soft-white focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.7} />
                     <span>WhatsApp</span>
                   </a>
                 )}
+
                 {hasPhone && (
                   <a
                     href={`tel:${siteConfig.contact.phoneHref}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-400/45 px-6 py-3.5 text-sm font-semibold tracking-wide text-gold-300 transition-all hover:border-gold-300 hover:bg-gold-500/10 sm:text-base"
+                    className="inline-flex items-center justify-center gap-2 border border-hairline px-7 py-4 text-[11px] font-medium tracking-[0.2em] text-charcoal uppercase transition-colors hover:border-charcoal focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
                   >
-                    <Phone className="h-4 w-4" />
-                    <span>Call Now</span>
+                    <Phone className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>Call Us</span>
                   </a>
                 )}
               </div>
@@ -414,24 +391,22 @@ export function EnquirySection({
               {submitState === "unconfigured" && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-3 rounded-xl border border-amber-400/40 bg-amber-950/40 p-4 text-sm text-amber-100"
+                  className="mt-6 flex items-start gap-3 border border-antique-gold/60 bg-cream p-4 text-xs leading-relaxed text-charcoal"
                 >
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-antique-gold-dark"
+                    strokeWidth={1.6}
+                  />
                   <div>
-                    <p className="font-semibold text-amber-200">
-                      Your enquiry was not sent yet
+                    <p className="font-semibold uppercase tracking-[0.12em]">
+                      Form not sent yet
                     </p>
-                    <p className="mt-1 text-amber-100/90">
-                      No enquiry backend or contact channel is configured yet.
-                      Please connect{" "}
-                      <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">
-                        enquiryEndpoint
-                      </code>{" "}
-                      or add the official phone/email details in{" "}
-                      <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">
-                        src/config/site.ts
-                      </code>
-                      .
+                    <p className="mt-1 text-warm-grey">
+                      No enquiry endpoint is connected in{" "}
+                      <code className="text-charcoal">src/config/site.ts</code>.
+                      Please tap <strong>WhatsApp</strong> or{" "}
+                      <strong>Call Us</strong> above to share your details right
+                      away.
                     </p>
                   </div>
                 </div>
@@ -440,9 +415,12 @@ export function EnquirySection({
               {submitState === "success" && (
                 <div
                   role="status"
-                  className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-400/40 bg-emerald-950/40 p-4 text-sm text-emerald-100"
+                  className="mt-6 flex items-start gap-3 border border-emerald-700/35 bg-emerald-50 p-4 text-xs text-emerald-950"
                 >
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                    strokeWidth={1.6}
+                  />
                   <p>
                     Thank you for reaching out to {siteConfig.name}. Your
                     enquiry has been submitted successfully.
@@ -453,9 +431,12 @@ export function EnquirySection({
               {submitState === "error" && (
                 <div
                   role="alert"
-                  className="mt-5 flex items-start gap-3 rounded-xl border border-red-400/40 bg-red-950/40 p-4 text-sm text-red-100"
+                  className="mt-6 flex items-start gap-3 border border-red-800/30 bg-red-50 p-4 text-xs text-red-950"
                 >
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-300" />
+                  <AlertCircle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                    strokeWidth={1.6}
+                  />
                   <p>{errorMessage}</p>
                 </div>
               )}
