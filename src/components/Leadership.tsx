@@ -14,6 +14,12 @@ const leaders: Leader[] = [
     image: "/images/simpson-va.jpg",
     alt: "Simpson VA, Managing Partner at Simharchana Events",
   },
+  {
+    name: "Archana Kudiganti",
+    role: "Managing Partner",
+    image: "/images/archana-kudiganti.jpg",
+    alt: "Archana Kudiganti, Managing Partner at Simharchana Events",
+  },
 ];
 
 export function Leadership() {
