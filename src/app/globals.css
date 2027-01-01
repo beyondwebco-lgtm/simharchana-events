@@ -13,8 +13,8 @@
   --color-soft-white: #f9f8f4;
   --color-hairline: #ddd9cf;
 
-  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-montserrat), system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, sans-serif;
 }
 
 html {
