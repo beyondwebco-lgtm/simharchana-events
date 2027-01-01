@@ -1,19 +1,50 @@
 import { v } from "convex/values";
 import { createAccount } from "@convex-dev/auth/server";
-import { internalAction, internalQuery } from "./_generated/server";
+import {
+  internalAction,
+  internalMutation,
+  internalQuery,
+} from "./_generated/server";
 import { internal } from "./_generated/api";
 import { getAdminEmail } from "./lib/authGuard";
 
 /**
- * Internal query checking whether the authorised admin account already exists.
+ * Internal query checking whether an auth credential already exists for the
+ * authorised admin email.
  */
-export const checkAdminExists = internalQuery({
+export const checkAdminAccountExists = internalQuery({
   args: { email: v.string() },
   handler: async (ctx, args) => {
-    const users = await ctx.db.query("users").collect();
-    return users.some(
-      (u) => u.email?.trim().toLowerCase() === args.email.trim().toLowerCase()
+    const accounts = await ctx.db.query("authAccounts").collect();
+    return accounts.some(
+      (a) =>
+        a.provider === "password" &&
+        a.providerAccountId.trim().toLowerCase() ===
+          args.email.trim().toLowerCase()
     );
+  },
+});
+
+/**
+ * Ensures the single authorised admin user record exists before createAccount
+ * attaches the hashed password credential. Because this is an internalMutation,
+ * browsers and public callers cannot invoke it.
+ */
+export const ensureAdminUser = internalMutation({
+  args: { email: v.string() },
+  handler: async (ctx, args) => {
+    const normalized = args.email.trim().toLowerCase();
+    const users = await ctx.db.query("users").collect();
+    const existing = users.find(
+      (u) => u.email?.trim().toLowerCase() === normalized
+    );
+    if (existing) {
+      return existing._id;
+    }
+    return await ctx.db.insert("users", {
+      email: normalized,
+      name: "Simharchana Events Admin",
+    });
   },
 });
 
@@ -23,9 +54,9 @@ export const checkAdminExists = internalQuery({
  * It requires authenticated Convex CLI or Convex Dashboard access.
  *
  * Usage:
- *   npx convex run adminSetup:createInitialAdmin '{"password":"<strong-password>"}'
+ *   node scripts/setup-admin.mjs
  *
- * Automatically refuses to run once an account exists for ADMIN_EMAIL.
+ * Automatically refuses to run once a password account exists for ADMIN_EMAIL.
  */
 export const createInitialAdmin = internalAction({
   args: {
@@ -38,15 +69,20 @@ export const createInitialAdmin = internalAction({
       throw new Error("Password must be at least 10 characters long.");
     }
 
-    const exists = (await ctx.runQuery(internal.adminSetup.checkAdminExists, {
-      email,
-    })) as boolean;
+    const exists = (await ctx.runQuery(
+      internal.adminSetup.checkAdminAccountExists,
+      { email }
+    )) as boolean;
 
     if (exists) {
       throw new Error(
         `Admin account for ${email} already exists. One-time setup is disabled.`
       );
     }
+
+    // Create the user doc internally first so createOrUpdateUser in auth.ts
+    // matches it while keeping public browser self-registration blocked.
+    await ctx.runMutation(internal.adminSetup.ensureAdminUser, { email });
 
     await createAccount(ctx, {
       provider: "password",
