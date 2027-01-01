@@ -6,13 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
+import type { Id } from "../../../../convex/_generated/dataModel";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { isConvexConfigured } from "@/components/ConvexClientProvider";
 import { ConvexErrorBoundary } from "@/components/ConvexErrorBoundary";
 
 interface PublicCategory {
-  _id: string;
+  _id: Id<"categories">;
   name: string;
   slug: string;
   description?: string;
