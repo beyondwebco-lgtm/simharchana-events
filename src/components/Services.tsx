@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { serviceLocations } from "@/config/site";
 import {
   celebrationServices,
   specialArrangements,
@@ -130,6 +131,27 @@ export function Services({ onEnquire }: ServicesProps) {
               />
             ))}
           </div>
+        </div>
+
+        {/* Service Locations */}
+        <div className="mt-20 border-t border-hairline pt-12 text-center">
+          <p className="editorial-label inline-flex items-center gap-2">
+            <MapPin className="h-3.5 w-3.5 text-antique-gold" strokeWidth={1.6} />
+            <span>Service Locations</span>
+          </p>
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-serif text-2xl font-normal text-charcoal sm:text-3xl">
+            {serviceLocations.map((city, idx) => (
+              <span key={city} className="inline-flex items-center gap-5">
+                <span>{city}</span>
+                {idx < serviceLocations.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-antique-gold"
+                  />
+                )}
+              </span>
+            ))}
+          </p>
         </div>
       </div>
     </section>
