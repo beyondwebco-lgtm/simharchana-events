@@ -1,5 +1,6 @@
 import readline from "node:readline";
 import { spawnSync } from "node:child_process";
+import path from "node:path";
 
 /**
  * Private one-time admin account setup script.
@@ -60,8 +61,16 @@ async function main() {
     process.exit(1);
   }
 
-  const args = [
+  const convexBin = path.join(
+    process.cwd(),
+    "node_modules",
     "convex",
+    "bin",
+    "main.js"
+  );
+
+  const args = [
+    convexBin,
     "run",
     ...(isProd ? ["--prod"] : []),
     "adminSetup:createInitialAdmin",
@@ -69,12 +78,14 @@ async function main() {
   ];
 
   console.log("\nCreating admin account via Convex CLI...");
-  const result = spawnSync("npx", args, {
+  // Invoke node directly (no shell wrapper) so Windows cmd.exe never strips quotes
+  // or corrupts special characters in the password JSON payload.
+  const result = spawnSync(process.execPath, args, {
     stdio: "inherit",
-    shell: process.platform === "win32",
   });
 
   if (result.status !== 0) {
+    console.error("\nAdmin account creation failed. See error message above.");
     process.exit(result.status ?? 1);
   }
 }
