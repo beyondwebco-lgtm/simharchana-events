@@ -4,32 +4,48 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { ResolvedImage } from "@/components/ResolvedImage";
-import { useEventsData } from "@/hooks/useEventsData";
+import { isConvexConfigured } from "@/components/ConvexClientProvider";
+import { ConvexErrorBoundary } from "@/components/ConvexErrorBoundary";
 
-function CategoryViewContent() {
+interface PublicCategory {
+  _id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  coverUrl: string | null;
+  coverAlt?: string;
+}
+
+interface PublicEvent {
+  _id: string;
+  title: string;
+  slug: string;
+  date?: string;
+  location?: string;
+  coverUrl: string | null;
+  coverAlt?: string;
+  isIllustrative?: boolean;
+}
+
+function CategoryViewInner() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("slug") ?? "";
-  const { hydrated, visibleCategories, publishedEvents } = useEventsData();
 
-  const category = visibleCategories.find((cat) => cat.slug === slug);
-  const categoryEvents = category
-    ? publishedEvents.filter((evt) => evt.categoryId === category.id)
-    : [];
+  const category = useQuery(
+    api.categories.getVisibleBySlug,
+    slug ? { slug } : "skip"
+  ) as PublicCategory | null | undefined;
 
-  if (!hydrated && !category) {
-    return (
-      <div className="mx-auto max-w-[1320px] px-5 py-28 text-center sm:px-8">
-        <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
-          Loading category...
-        </p>
-      </div>
-    );
-  }
+  const events = useQuery(
+    api.events.listPublished,
+    category?._id ? { categoryId: category._id } : "skip"
+  ) as PublicEvent[] | undefined;
 
-  if (!category) {
+  if (!slug || category === null) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-28 text-center sm:px-8">
         <p className="editorial-label">Portfolio</p>
@@ -51,16 +67,26 @@ function CategoryViewContent() {
     );
   }
 
+  if (category === undefined || events === undefined) {
+    return (
+      <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
+        <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
+          Loading category...
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
       <section className="border-b border-hairline bg-cream">
-        {category.coverImage && (
+        {category.coverUrl && (
           <div className="relative h-64 w-full overflow-hidden bg-obsidian sm:h-80 lg:h-96">
-            <ResolvedImage
-              src={category.coverImage}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={category.coverUrl}
               alt={category.coverAlt || category.name}
               className="h-full w-full object-cover"
-              loading="eager"
             />
             <div className="absolute inset-0 bg-obsidian/55" />
             <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
@@ -83,7 +109,7 @@ function CategoryViewContent() {
             <span>All Event Categories</span>
           </Link>
 
-          {!category.coverImage && (
+          {!category.coverUrl && (
             <h1 className="mt-5 font-serif text-4xl font-normal text-charcoal sm:text-5xl">
               {category.name}
             </h1>
@@ -99,7 +125,7 @@ function CategoryViewContent() {
 
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
-          {categoryEvents.length === 0 ? (
+          {events.length === 0 ? (
             <div className="border border-hairline bg-cream px-6 py-16 text-center">
               <p className="font-serif text-3xl text-charcoal">
                 No published events in this category yet
@@ -116,18 +142,23 @@ function CategoryViewContent() {
             </div>
           ) : (
             <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {categoryEvents.map((evt) => (
+              {events.map((evt) => (
                 <Link
-                  key={evt.id}
+                  key={evt._id}
                   href={`/events/view?slug=${encodeURIComponent(evt.slug)}`}
                   className="group flex flex-col border border-hairline bg-ivory transition-colors duration-300 hover:border-antique-gold"
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream">
-                    <ResolvedImage
-                      src={evt.coverImage}
-                      alt={evt.coverAlt || evt.title}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                    />
+                    {evt.coverUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={evt.coverUrl}
+                        alt={evt.coverAlt || evt.title}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-cream" />
+                    )}
                     {evt.isIllustrative && (
                       <span className="absolute left-3 top-3 bg-obsidian/80 px-2.5 py-1 text-[10px] font-medium tracking-[0.18em] text-soft-white uppercase">
                         Illustrative
@@ -166,17 +197,27 @@ export default function CategoryPage() {
     <>
       <Navbar />
       <main className="min-h-screen bg-ivory pt-20 lg:pt-[88px]">
-        <Suspense
-          fallback={
-            <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
-              <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
-                Loading...
-              </p>
-            </div>
-          }
-        >
-          <CategoryViewContent />
-        </Suspense>
+        {isConvexConfigured() ? (
+          <ConvexErrorBoundary fallbackTitle="Unable to load category">
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
+                  <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
+                    Loading...
+                  </p>
+                </div>
+              }
+            >
+              <CategoryViewInner />
+            </Suspense>
+          </ConvexErrorBoundary>
+        ) : (
+          <div className="mx-auto max-w-2xl px-5 py-28 text-center">
+            <p className="font-serif text-3xl text-charcoal">
+              Convex connection required
+            </p>
+          </div>
+        )}
       </main>
       <Footer />
     </>

@@ -11,30 +11,52 @@ import {
   MapPin,
   X,
 } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { ResolvedImage } from "@/components/ResolvedImage";
-import { useEventsData } from "@/hooks/useEventsData";
+import { isConvexConfigured } from "@/components/ConvexClientProvider";
+import { ConvexErrorBoundary } from "@/components/ConvexErrorBoundary";
 
-function EventDetailContent() {
+interface PublicEventDetail {
+  _id: string;
+  title: string;
+  slug: string;
+  categoryName: string;
+  categorySlug: string;
+  date?: string;
+  location?: string;
+  description?: string;
+  coverUrl: string | null;
+  coverAlt?: string;
+  photos: Array<{
+    id: string;
+    url: string;
+    alt: string;
+    isIllustrative?: boolean;
+  }>;
+  featured: boolean;
+  isIllustrative?: boolean;
+}
+
+function EventDetailInner() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("slug") ?? "";
-  const { hydrated, visibleCategories, publishedEvents } = useEventsData();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const eventItem = publishedEvents.find((evt) => evt.slug === slug);
-  const category = eventItem
-    ? visibleCategories.find((cat) => cat.id === eventItem.categoryId)
-    : undefined;
+  const eventItem = useQuery(
+    api.events.getPublishedBySlug,
+    slug ? { slug } : "skip"
+  ) as PublicEventDetail | null | undefined;
 
   const galleryPhotos = useMemo(() => {
     if (!eventItem) return [];
     if (eventItem.photos.length > 0) return eventItem.photos;
-    if (eventItem.coverImage) {
+    if (eventItem.coverUrl) {
       return [
         {
           id: "cover-only",
-          src: eventItem.coverImage,
+          url: eventItem.coverUrl,
           alt: eventItem.coverAlt || eventItem.title,
           isIllustrative: eventItem.isIllustrative,
         },
@@ -72,17 +94,7 @@ function EventDetailContent() {
     };
   }, [lightboxIndex, closeLightbox, showPrev, showNext]);
 
-  if (!hydrated && !eventItem) {
-    return (
-      <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
-        <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
-          Loading event...
-        </p>
-      </div>
-    );
-  }
-
-  if (!eventItem) {
+  if (!slug || eventItem === null) {
     return (
       <div className="mx-auto max-w-2xl px-5 py-28 text-center">
         <p className="editorial-label">Portfolio</p>
@@ -90,8 +102,8 @@ function EventDetailContent() {
           Event Not Available
         </h1>
         <p className="mt-4 text-sm font-light leading-[1.85] text-warm-grey">
-          This event may be saved as a draft, belong to a hidden category, or no
-          longer exist in this browser&apos;s portfolio.
+          This event may be unpublished, belong to a hidden category, or no
+          longer exist.
         </p>
         <Link
           href="/events"
@@ -104,6 +116,16 @@ function EventDetailContent() {
     );
   }
 
+  if (eventItem === undefined) {
+    return (
+      <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
+        <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
+          Loading event...
+        </p>
+      </div>
+    );
+  }
+
   const activePhoto =
     lightboxIndex !== null ? galleryPhotos[lightboxIndex] ?? null : null;
 
@@ -111,28 +133,19 @@ function EventDetailContent() {
     <>
       <section className="border-b border-hairline bg-cream py-12 sm:py-16">
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-4 text-[11px] font-medium tracking-[0.2em] text-warm-grey uppercase">
-            <Link
-              href={
-                category
-                  ? `/events/category?slug=${encodeURIComponent(category.slug)}`
-                  : "/events"
-              }
-              className="inline-flex items-center gap-2 transition-colors hover:text-charcoal"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span>{category ? category.name : "Events"}</span>
-            </Link>
-          </div>
+          <Link
+            href={`/events/category?slug=${encodeURIComponent(
+              eventItem.categorySlug
+            )}`}
+            className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-warm-grey uppercase transition-colors hover:text-charcoal"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.6} />
+            <span>{eventItem.categoryName}</span>
+          </Link>
 
           <div className="mt-8 grid items-end gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              {category && (
-                <p className="editorial-label">
-                  {category.name}
-                  {eventItem.isDemo ? " · Demo Showcase" : ""}
-                </p>
-              )}
+              <p className="editorial-label">{eventItem.categoryName}</p>
               <h1 className="mt-3 font-serif text-4xl font-normal leading-[1.1] text-charcoal sm:text-5xl lg:text-6xl">
                 {eventItem.title}
               </h1>
@@ -170,7 +183,7 @@ function EventDetailContent() {
             <div className="lg:col-span-4 lg:text-right">
               <Link
                 href={`/?event=${encodeURIComponent(
-                  category?.name || eventItem.title
+                  eventItem.categoryName
                 )}#contact`}
                 className="inline-flex items-center justify-center bg-antique-gold px-8 py-4 text-[11px] font-medium tracking-[0.22em] text-soft-white uppercase transition-colors hover:bg-antique-gold-dark"
               >
@@ -181,16 +194,15 @@ function EventDetailContent() {
         </div>
       </section>
 
-      {/* Cover Image */}
-      {eventItem.coverImage && (
+      {eventItem.coverUrl && (
         <section className="bg-ivory pt-12 sm:pt-16">
           <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
             <div className="relative aspect-[16/9] max-h-[620px] w-full overflow-hidden border border-hairline bg-cream">
-              <ResolvedImage
-                src={eventItem.coverImage}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={eventItem.coverUrl}
                 alt={eventItem.coverAlt || eventItem.title}
                 className="h-full w-full object-cover"
-                loading="eager"
               />
               {eventItem.isIllustrative && (
                 <span className="absolute left-4 top-4 bg-obsidian/80 px-3 py-1.5 text-[10px] font-medium tracking-[0.18em] text-soft-white uppercase">
@@ -202,7 +214,6 @@ function EventDetailContent() {
         </section>
       )}
 
-      {/* Photo Gallery */}
       {galleryPhotos.length > 0 && (
         <section className="bg-ivory py-16 sm:py-24">
           <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
@@ -228,8 +239,9 @@ function EventDetailContent() {
                   className="group relative aspect-[4/3] w-full overflow-hidden border border-hairline bg-cream transition-colors hover:border-antique-gold focus:outline-none focus-visible:ring-1 focus-visible:ring-antique-gold"
                   aria-label={`Open photo ${index + 1}: ${photo.alt}`}
                 >
-                  <ResolvedImage
-                    src={photo.src}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={photo.url}
                     alt={photo.alt}
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
@@ -245,7 +257,6 @@ function EventDetailContent() {
         </section>
       )}
 
-      {/* Lightbox */}
       {activePhoto && lightboxIndex !== null && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-obsidian/96 p-4 backdrop-blur-sm sm:p-8"
@@ -273,11 +284,11 @@ function EventDetailContent() {
             </div>
 
             <div className="relative flex h-[64vh] w-full items-center justify-center bg-black sm:h-[72vh]">
-              <ResolvedImage
-                src={activePhoto.src}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activePhoto.url}
                 alt={activePhoto.alt}
                 className="max-h-full max-w-full object-contain"
-                loading="eager"
               />
               {galleryPhotos.length > 1 && (
                 <>
@@ -317,17 +328,27 @@ export default function EventDetailPage() {
     <>
       <Navbar />
       <main className="min-h-screen bg-ivory pt-20 lg:pt-[88px]">
-        <Suspense
-          fallback={
-            <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
-              <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
-                Loading...
-              </p>
-            </div>
-          }
-        >
-          <EventDetailContent />
-        </Suspense>
+        {isConvexConfigured() ? (
+          <ConvexErrorBoundary fallbackTitle="Unable to load event">
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-[1320px] px-5 py-28 text-center">
+                  <p className="text-xs tracking-[0.2em] text-warm-grey uppercase">
+                    Loading...
+                  </p>
+                </div>
+              }
+            >
+              <EventDetailInner />
+            </Suspense>
+          </ConvexErrorBoundary>
+        ) : (
+          <div className="mx-auto max-w-2xl px-5 py-28 text-center">
+            <p className="font-serif text-3xl text-charcoal">
+              Convex connection required
+            </p>
+          </div>
+        )}
       </main>
       <Footer />
     </>

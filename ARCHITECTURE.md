@@ -1,29 +1,127 @@
-# Simharchana Events — Prototype Architecture & Future Integration Notes
+# Simharchana Events — Convex Setup & Deployment Guide
 
-## Current Prototype Data Layer
+## Project Endpoints
 
-The category-wise Events portfolio (`/events`, `/events/category?slug=...`, `/events/view?slug=...`) and separate Admin Portal (`/admin`) run as a **browser-local prototype**:
+- **Website:** `https://simharchanaevents.com`
+- **Convex Cloud URL:** `https://bright-snake-278.convex.cloud`
+- **Convex HTTP Actions URL:** `https://bright-snake-278.convex.site`
+- **Default Authorised Admin Email:** `simharchanaevents@gmail.com`
+- **Admin Portal Route:** `/admin`
 
-- **Contracts / Types:** `src/types/events.ts` (`EventCategory`, `EventItem`, `EventPhoto`, `EventsDataStore`)
-- **Demo Seed Content:** `src/data/demoEvents.ts` (clearly labelled demo/illustrative content)
-- **Metadata Repository:** `src/lib/eventsRepository.ts` (`localEventsStore` backed by `localStorage`)
-- **Image Storage:** `src/lib/imageStore.ts` (backed by browser `IndexedDB` with JPG/PNG/WebP and 5 MB per-file validation)
-- **Reactive Hook:** `src/hooks/useEventsData.ts`
-- **Image Renderer:** `src/components/ResolvedImage.tsx` (handles both `/images/...` static paths and `idb:<key>` local references)
+---
 
-Changes made in `/admin` persist only inside the current browser and are **not** shared across devices or published to other website visitors.
+## 1. Environment Variables
 
-## Future Production Integration Points
+### Frontend (`.env.local` locally, Cloudflare Pages / host env vars in production)
 
-1. **Shared Database (Convex)**
-   - Replace `localEventsStore` in `src/lib/eventsRepository.ts` and `useEventsData` in `src/hooks/useEventsData.ts` with Convex schema, queries, and mutations matching the `EventsDataStore` contract.
-   - Support `draft` / `published` states, `visible` / `hidden` category visibility, unique slug enforcement, and category deletion protection on the server side.
+```env
+NEXT_PUBLIC_CONVEX_URL=https://bright-snake-278.convex.cloud
+```
 
-2. **Permanent Image Storage**
-   - Replace `saveImageFile`, `getImageBlob`, and `deleteStoredImage` in `src/lib/imageStore.ts` with Convex File Storage, Cloudflare R2, or S3 uploads returning permanent HTTPS URLs.
+*(Safe to expose to the browser. Never commit `.env.local` or secrets.)*
 
-3. **Authentication & Authorization (Required Before Production)**
-   - Protect `/admin` and all write mutations with real authentication and server-side authorization before launching the admin portal for production use. Do not rely on client-side checks or unauthenticated routes for live data.
+### Convex Backend Environment Variables (set via `npx convex env set` or Convex Dashboard)
 
-4. **Enquiry Form Submission**
-   - Set `enquiryEndpoint` in `src/config/site.ts` to a working backend endpoint (or Convex mutation) so online form submissions are persisted and notified.
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `CONVEX_SITE_URL` | Yes | Set automatically by Convex (`https://bright-snake-278.convex.site`), used by `convex/auth.config.ts`. |
+| `ADMIN_EMAIL` | Optional | Authorised administrator email (defaults to `simharchanaevents@gmail.com`). |
+| `AUTH_RESEND_KEY` | Optional | Required only if enabling email password recovery via Resend. |
+
+Convex Auth also requires signing keys (`JWT_PRIVATE_KEY`, `JWKS`) on the deployment. Run:
+
+```sh
+npx @convex-dev/auth
+```
+
+after logging in with the Convex CLI to generate and set those keys safely on your deployment.
+
+---
+
+## 2. Connect the Convex CLI & Deploy Functions
+
+```sh
+# 1. Authenticate with Convex in your own terminal
+npx convex login
+
+# 2. Link this repo to the existing deployment (bright-snake-278)
+npx convex dev --configure=existing
+
+# 3. Set up Convex Auth JWT keys on the deployment
+npx @convex-dev/auth
+
+# 4. Optionally set the admin email explicitly
+npx convex env set ADMIN_EMAIL simharchanaevents@gmail.com
+
+# 5. Deploy backend schema & functions to production
+npx convex deploy
+
+# 6. ONE-TIME: Create the admin account privately (choose a strong 10+ char password)
+npx convex run adminSetup:createInitialAdmin '{"password":"YOUR_STRONG_PASSWORD"}'
+```
+
+> **Note:** Running `npx convex dev` or `npx convex codegen` will automatically overwrite the initial `convex/_generated/` stubs with full live-generated TypeScript types.
+
+---
+
+## 3. First-Time Admin Account Setup (CLI-Only)
+
+Public browser registration is **strictly disabled**. Nobody can claim the admin account from `/admin` merely by knowing `simharchanaevents@gmail.com`.
+
+After deploying Convex (`npx convex deploy`), create the single admin account privately using the authenticated Convex CLI:
+
+```sh
+npx convex run adminSetup:createInitialAdmin '{"password":"YOUR_STRONG_PASSWORD"}'
+```
+
+- Requires authenticated Convex deployment access (`internalAction`).
+- Enforces a minimum 10-character password.
+- Automatically refuses to run again once the admin account exists.
+- No passwords are hard-coded or committed anywhere in this repository.
+
+### Password Recovery / Reset
+
+Email password reset is **not enabled yet** (no email delivery provider is connected). To reset the admin password securely without email recovery:
+1. Open the Convex Dashboard → Data → `authAccounts` table and delete the account row for `simharchanaevents@gmail.com` (and its matching `users` row).
+2. Re-run `npx convex run adminSetup:createInitialAdmin '{"password":"NEW_STRONG_PASSWORD"}'`.
+
+### Changing the Admin Email Later
+
+```sh
+npx convex env set ADMIN_EMAIL new-owner@example.com
+```
+
+Then remove the previous user document in the Convex Dashboard (`users` and `authAccounts` tables) and re-run `adminSetup:createInitialAdmin`. All categories, events, and stored images remain untouched.
+
+---
+
+## 4. Image & PDF Optimisation Pipeline
+
+All processing runs in the browser (`src/lib/mediaProcessor.ts`) before uploading to Convex storage:
+
+- **Supported Formats:** JPG / JPEG, PNG, WebP, and PDF (validated using file magic bytes, not just file extension).
+- **Images (JPG/PNG/WebP):** Orientation corrected (`from-image`), resized to max **2000 px** long edge preserving aspect ratio and transparency, converted to **WebP (82% quality)**.
+- **PDFs:** Page count inspected first; admin confirms conversion. Each page renders to a separate **WebP** image in original order (limits: **25 MB**, **20 pages** per upload, encrypted/corrupt PDFs show clear errors). Original PDFs are **not** stored.
+- **Adjusting Settings:** Edit `MEDIA_CONFIG` in `src/lib/mediaProcessor.ts`.
+
+---
+
+## 5. Storage, Privacy & Cleanup
+
+- Convex File Storage URLs returned by `ctx.storage.getUrl()` are unguessable direct links — anyone possessing a direct link can open that file.
+- Public queries (`categories.listVisible`, `events.listPublished`, `events.getPublishedBySlug`) **never** return draft events, hidden categories, or draft image URLs.
+- When an event is deleted, a category cover is replaced, or a photo is removed, `convex/lib/storageCleanup.ts` deletes the storage blob **only if** it is no longer referenced by any category or other event.
+- Monitor file storage and bandwidth usage inside the Convex Dashboard.
+
+---
+
+## 6. Local Development & Build
+
+```sh
+npm install
+npm run dev      # Local frontend dev server
+npm run build    # Static export build into out/
+npm run lint     # ESLint checks
+```
+
+> **Legacy Prototype Files:** `src/data/demoEvents.ts`, `src/lib/eventsRepository.ts`, `src/lib/imageStore.ts`, `src/hooks/useEventsData.ts`, and `src/components/admin/AdminSettings.tsx` remain in the repo only for reference and are no longer imported by the live app. Existing browser demo data is **not** automatically imported into Convex.

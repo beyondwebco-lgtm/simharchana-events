@@ -3,30 +3,98 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useAuthActions } from "@convex-dev/auth/react";
+import { useQuery } from "convex/react";
 import {
-  AlertCircle,
   Calendar,
   ExternalLink,
   FolderKanban,
   LayoutDashboard,
+  LogOut,
   Plus,
-  Settings,
 } from "lucide-react";
-import { useEventsData } from "@/hooks/useEventsData";
+import { api } from "../../../convex/_generated/api";
+import { isConvexConfigured } from "@/components/ConvexClientProvider";
+import { ConvexErrorBoundary } from "@/components/ConvexErrorBoundary";
+import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminCategories } from "@/components/admin/AdminCategories";
 import { AdminEvents } from "@/components/admin/AdminEvents";
-import { AdminSettings } from "@/components/admin/AdminSettings";
 
-type AdminTab = "dashboard" | "categories" | "events" | "settings";
+type AdminTab = "dashboard" | "categories" | "events";
 
-export default function AdminPortalPage() {
+interface SessionStatus {
+  isAuthenticated: boolean;
+  isAdmin: boolean;
+  email: string | null;
+  authorizedEmailHint: string;
+}
+
+interface DashboardStats {
+  totalCategories: number;
+  totalEvents: number;
+  publishedEvents: number;
+  draftEvents: number;
+  recentEvents: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    status: "draft" | "published";
+    categoryName: string;
+    coverUrl: string | null;
+    updatedAt: number;
+  }>;
+}
+
+function AdminPortalInner() {
+  const { signOut } = useAuthActions();
+  const session = useQuery(api.admin.getSessionStatus) as
+    | SessionStatus
+    | undefined;
+  const stats = useQuery(
+    api.events.getDashboardStats,
+    session?.isAdmin ? {} : "skip"
+  ) as DashboardStats | undefined;
+
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
   const [createCategorySignal, setCreateCategorySignal] = useState(0);
   const [createEventSignal, setCreateEventSignal] = useState(0);
-  const { categories, events } = useEventsData();
 
-  const publishedCount = events.filter((e) => e.status === "published").length;
-  const draftCount = events.filter((e) => e.status === "draft").length;
+  if (session === undefined) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ivory">
+        <p className="text-xs tracking-[0.22em] text-warm-grey uppercase">
+          Connecting to Convex...
+        </p>
+      </div>
+    );
+  }
+
+  if (!session.isAuthenticated) {
+    return <AdminLogin authorizedEmailHint={session.authorizedEmailHint} />;
+  }
+
+  if (!session.isAdmin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ivory px-5 text-center">
+        <div className="max-w-md border border-hairline bg-white p-8">
+          <h1 className="font-serif text-3xl text-charcoal">
+            Access Restricted
+          </h1>
+          <p className="mt-3 text-sm font-light text-warm-grey">
+            Signed in as <strong>{session.email}</strong>, which is not
+            authorised to access the Simharchana Events admin portal.
+          </p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-6 bg-charcoal px-6 py-3 text-[11px] font-medium tracking-[0.2em] text-soft-white uppercase hover:bg-antique-gold"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const navItems: {
     id: AdminTab;
@@ -36,36 +104,10 @@ export default function AdminPortalPage() {
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "categories", label: "Categories", icon: FolderKanban },
     { id: "events", label: "Events", icon: Calendar },
-    { id: "settings", label: "Settings", icon: Settings },
   ];
-
-  const handleQuickAddCategory = () => {
-    setActiveTab("categories");
-    setCreateCategorySignal((prev) => prev + 1);
-  };
-
-  const handleQuickAddEvent = () => {
-    setActiveTab("events");
-    setCreateEventSignal((prev) => prev + 1);
-  };
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal">
-      {/* Top Prototype Notice Bar */}
-      <div className="border-b border-antique-gold/40 bg-obsidian px-4 py-2.5 text-center text-[11px] font-light tracking-[0.06em] text-soft-white">
-        <span className="inline-flex items-center gap-2">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 text-antique-gold-light" />
-          <span>
-            <strong className="font-medium text-antique-gold-light">
-              Prototype mode:
-            </strong>{" "}
-            changes are saved only in this browser and are not published to the
-            live website. No authentication is connected yet.
-          </span>
-        </span>
-      </div>
-
-      {/* Admin Header */}
       <header className="border-b border-hairline bg-cream">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
@@ -83,31 +125,32 @@ export default function AdminPortalPage() {
                 Simharchana Events
               </p>
               <p className="mt-1 text-[10px] font-medium tracking-[0.22em] text-antique-gold-dark uppercase">
-                Admin Portal · Local Prototype
+                Admin Portal · {session.email}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] font-medium tracking-[0.18em] uppercase">
-            <Link
-              href="/events"
-              className="inline-flex items-center gap-1.5 text-charcoal hover:text-antique-gold-dark"
-            >
-              <span>View Events</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium tracking-[0.18em] uppercase">
             <Link
               href="/"
-              className="border border-hairline bg-ivory px-4 py-2 text-warm-grey hover:border-charcoal hover:text-charcoal"
+              className="inline-flex items-center gap-1.5 border border-hairline bg-ivory px-4 py-2 text-charcoal hover:border-antique-gold"
             >
-              Public Site
+              <span>View Website</span>
+              <ExternalLink className="h-3.5 w-3.5" />
             </Link>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex items-center gap-1.5 border border-hairline bg-white px-4 py-2 text-warm-grey hover:border-charcoal hover:text-charcoal"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto grid max-w-[1400px] gap-8 px-5 py-8 sm:px-8 lg:grid-cols-12 lg:py-10">
-        {/* Sidebar Navigation */}
         <aside className="lg:col-span-3 xl:col-span-2">
           <nav
             className="flex flex-row flex-wrap gap-2 lg:flex-col lg:gap-1"
@@ -135,7 +178,6 @@ export default function AdminPortalPage() {
           </nav>
         </aside>
 
-        {/* Main Workspace */}
         <main className="lg:col-span-9 xl:col-span-10">
           {activeTab === "dashboard" && (
             <div className="space-y-8">
@@ -149,7 +191,10 @@ export default function AdminPortalPage() {
                 <div className="flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={handleQuickAddCategory}
+                    onClick={() => {
+                      setActiveTab("categories");
+                      setCreateCategorySignal((n) => n + 1);
+                    }}
                     className="inline-flex items-center gap-2 border border-charcoal px-5 py-3 text-[11px] font-medium tracking-[0.18em] text-charcoal uppercase hover:border-antique-gold hover:bg-antique-gold hover:text-soft-white"
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -157,23 +202,31 @@ export default function AdminPortalPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={handleQuickAddEvent}
+                    onClick={() => {
+                      setActiveTab("events");
+                      setCreateEventSignal((n) => n + 1);
+                    }}
                     className="inline-flex items-center gap-2 bg-antique-gold px-5 py-3 text-[11px] font-medium tracking-[0.18em] text-soft-white uppercase hover:bg-antique-gold-dark"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Event</span>
                   </button>
+                  <Link
+                    href="/events"
+                    className="inline-flex items-center gap-2 border border-hairline bg-white px-5 py-3 text-[11px] font-medium tracking-[0.18em] text-charcoal uppercase hover:border-antique-gold"
+                  >
+                    <span>View Website</span>
+                  </Link>
                 </div>
               </div>
 
-              {/* Stats Grid */}
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="border border-hairline bg-white p-6">
                   <p className="text-[10.5px] font-medium tracking-[0.2em] text-warm-grey uppercase">
                     Total Categories
                   </p>
                   <p className="mt-3 font-serif text-5xl font-light text-charcoal">
-                    {categories.length}
+                    {stats?.totalCategories ?? "—"}
                   </p>
                 </div>
                 <div className="border border-hairline bg-white p-6">
@@ -181,7 +234,7 @@ export default function AdminPortalPage() {
                     Total Events
                   </p>
                   <p className="mt-3 font-serif text-5xl font-light text-charcoal">
-                    {events.length}
+                    {stats?.totalEvents ?? "—"}
                   </p>
                 </div>
                 <div className="border border-hairline bg-white p-6">
@@ -189,7 +242,7 @@ export default function AdminPortalPage() {
                     Published Events
                   </p>
                   <p className="mt-3 font-serif text-5xl font-light text-emerald-800">
-                    {publishedCount}
+                    {stats?.publishedEvents ?? "—"}
                   </p>
                 </div>
                 <div className="border border-hairline bg-white p-6">
@@ -197,51 +250,100 @@ export default function AdminPortalPage() {
                     Draft Events
                   </p>
                   <p className="mt-3 font-serif text-5xl font-light text-antique-gold-dark">
-                    {draftCount}
+                    {stats?.draftEvents ?? "—"}
                   </p>
                 </div>
               </div>
 
-              {/* Helpful Guidance */}
-              <div className="border border-antique-gold/45 bg-cream p-6">
+              <div className="border border-hairline bg-white p-6">
                 <h2 className="font-serif text-2xl text-charcoal">
-                  How this prototype works
+                  Recent Events
                 </h2>
-                <p className="mt-2 text-sm font-light leading-relaxed text-warm-grey">
-                  Create and organise event categories, upload multiple photos
-                  per event, reorder them, pick a cover image, and toggle draft
-                  or published status. Changes update the public{" "}
-                  <Link
-                    href="/events"
-                    className="font-medium text-charcoal underline underline-offset-4"
-                  >
-                    /events
-                  </Link>{" "}
-                  pages inside this same browser only.
-                </p>
+                {!stats ? (
+                  <p className="mt-4 text-xs text-warm-grey">Loading...</p>
+                ) : stats.recentEvents.length === 0 ? (
+                  <p className="mt-4 text-sm font-light text-warm-grey">
+                    No events added yet. Click &ldquo;Add Event&rdquo; to upload
+                    your first celebration.
+                  </p>
+                ) : (
+                  <ul className="mt-4 divide-y divide-hairline">
+                    {stats.recentEvents.map((evt) => (
+                      <li
+                        key={evt._id}
+                        className="flex items-center justify-between gap-4 py-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="h-12 w-16 shrink-0 overflow-hidden border border-hairline bg-cream">
+                            {evt.coverUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={evt.coverUrl}
+                                alt={evt.title}
+                                className="h-full w-full object-cover"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate font-serif text-lg text-charcoal">
+                              {evt.title}
+                            </p>
+                            <p className="text-xs font-light text-warm-grey">
+                              {evt.categoryName}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          className={`px-2 py-0.5 text-[10px] font-medium tracking-[0.14em] uppercase ${
+                            evt.status === "published"
+                              ? "bg-emerald-50 text-emerald-800"
+                              : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {evt.status}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           )}
 
           {activeTab === "categories" && (
-            <AdminCategories
-              categories={categories}
-              events={events}
-              startCreateSignal={createCategorySignal}
-            />
+            <AdminCategories startCreateSignal={createCategorySignal} />
           )}
 
           {activeTab === "events" && (
-            <AdminEvents
-              categories={categories}
-              events={events}
-              startCreateSignal={createEventSignal}
-            />
+            <AdminEvents startCreateSignal={createEventSignal} />
           )}
-
-          {activeTab === "settings" && <AdminSettings />}
         </main>
       </div>
     </div>
+  );
+}
+
+export default function AdminPortalPage() {
+  if (!isConvexConfigured()) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ivory px-5">
+        <div className="max-w-md border border-antique-gold/50 bg-cream p-8 text-center">
+          <p className="editorial-label">Admin Portal</p>
+          <h1 className="mt-3 font-serif text-3xl text-charcoal">
+            Convex Not Configured
+          </h1>
+          <p className="mt-3 text-sm font-light text-warm-grey">
+            Set <code className="text-charcoal">NEXT_PUBLIC_CONVEX_URL</code> to
+            connect the admin portal to your Convex deployment.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ConvexErrorBoundary fallbackTitle="Unable to connect to Convex Admin">
+      <AdminPortalInner />
+    </ConvexErrorBoundary>
   );
 }
