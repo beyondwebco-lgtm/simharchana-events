@@ -124,4 +124,4 @@ npm run build    # Static export build into out/
 npm run lint     # ESLint checks
 ```
 
-> **Legacy Prototype Files:** `src/data/demoEvents.ts`, `src/lib/eventsRepository.ts`, `src/lib/imageStore.ts`, `src/hooks/useEventsData.ts`, and `src/components/admin/AdminSettings.tsx` remain in the repo only for reference and are no longer imported by the live app. Existing browser demo data is **not** automatically imported into Convex.
+> **Note:** Raw original photos and videos are archived locally under `assets-raw/` (gitignored) while only curated web images live in `public/images/`.

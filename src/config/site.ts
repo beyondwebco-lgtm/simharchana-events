@@ -60,14 +60,6 @@ export const socialLinks = [
 
 export const hasEnquiryEndpoint = Boolean(siteConfig.enquiryEndpoint.trim());
 
-export const serviceLocations = [
-  "Guntur",
-  "Nandyal",
-  "Vijayawada",
-  "Chittoor",
-  "Bengaluru",
-] as const;
-
 export const navLinks = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/#about" },
