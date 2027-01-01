@@ -241,14 +241,14 @@ export function AdminCategories({
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {categories && categories.length === 0 && (
+          {categories && categories.length < 12 && (
             <button
               type="button"
               onClick={handleSeedStarters}
               className="inline-flex items-center gap-2 border border-charcoal px-4 py-3 text-[11px] font-medium tracking-[0.18em] text-charcoal uppercase hover:border-antique-gold hover:bg-antique-gold hover:text-soft-white"
             >
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Add Starter Categories</span>
+              <span>Add 12 Event Categories</span>
             </button>
           )}
           <button

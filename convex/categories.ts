@@ -6,67 +6,88 @@ import { deleteStorageIfUnused } from "./lib/storageCleanup";
 
 const STARTER_CATEGORIES = [
   {
-    name: "Weddings",
-    slug: "weddings",
-    description:
-      "Ceremonial stages, floral mandaps, procession entries, and timeless wedding decor.",
-    displayOrder: 1,
-  },
-  {
-    name: "Haldi Functions",
-    slug: "haldi-functions",
-    description:
-      "Bright marigold backdrops, floral arrangements, and joyful Haldi ceremony setups.",
-    displayOrder: 2,
-  },
-  {
     name: "Sangeet",
     slug: "sangeet",
     description:
-      "Lively musical evenings with stage lighting, sound, and celebratory decor.",
-    displayOrder: 3,
+      "Joyful evenings filled with live music, family performances, warm lighting, and tasteful stage styling.",
+    displayOrder: 1,
   },
   {
     name: "Pre-Wedding Events",
     slug: "pre-wedding-events",
     description:
-      "Thoughtfully styled engagements, bridal showers, and pre-wedding gatherings.",
+      "Intimate engagements and pre-wedding gatherings thoughtfully designed around your story and traditions.",
+    displayOrder: 2,
+  },
+  {
+    name: "Marriage Events",
+    slug: "marriage-events",
+    description:
+      "Timeless wedding decor, ceremonial seating, mandap styling, and seamless coordination for your big day.",
+    displayOrder: 3,
+  },
+  {
+    name: "Haldi Functions",
+    slug: "haldi-functions",
+    description:
+      "Sunlit marigold backdrops, fresh florals, and brass details crafted for vibrant, joyful Haldi rituals.",
     displayOrder: 4,
   },
   {
     name: "Birthday Celebrations",
     slug: "birthday-celebrations",
     description:
-      "Elegant themes, floral and balloon styling, and warm lighting for milestone birthdays.",
+      "Refined themes, elegant floral and balloon styling, and warm ambiance for milestone and family birthdays.",
     displayOrder: 5,
   },
   {
-    name: "Traditional Functions",
-    slug: "traditional-functions",
+    name: "Retirement Functions",
+    slug: "retirement-functions",
     description:
-      "Half Saree, Dhoti, Sashti Poorthi, and sacred family rituals styled with grace.",
+      "Graceful, heartfelt gatherings honouring cherished careers with dignified stage decor and warm hospitality.",
     displayOrder: 6,
+  },
+  {
+    name: "Sashti Poorthi Celebrations",
+    slug: "sashti-poorthi-celebrations",
+    description:
+      "Serene traditional setups and sacred ritual staging celebrating sixty meaningful years together.",
+    displayOrder: 7,
+  },
+  {
+    name: "Half Saree Functions",
+    slug: "half-saree-functions",
+    description:
+      "Elegant South Indian ceremonial backdrops, floral garlands, and welcoming decor for Langa Voni celebrations.",
+    displayOrder: 8,
+  },
+  {
+    name: "Dhoti Functions",
+    slug: "dhoti-functions",
+    description:
+      "Classic marigold stage installations and traditional seating styled with warmth for Dhoti ceremonies.",
+    displayOrder: 9,
   },
   {
     name: "Corporate Events",
     slug: "corporate-events",
     description:
-      "Polished stage styling, lighting, and venue arrangements for company gatherings.",
-    displayOrder: 7,
+      "Polished venue styling, stage design, and audio arrangements suited for launches, meetings, and galas.",
+    displayOrder: 10,
+  },
+  {
+    name: "Bachelor Parties",
+    slug: "bachelor-parties",
+    description:
+      "Stylish evening setups, ambient lighting, and lively music curated for memorable nights with close friends.",
+    displayOrder: 11,
   },
   {
     name: "Musical Events",
     slug: "musical-events",
     description:
-      "Live concert staging, microphone coordination, and spotlights for orchestras and shows.",
-    displayOrder: 8,
-  },
-  {
-    name: "Grand Entries",
-    slug: "grand-entries",
-    description:
-      "Statement bridal and groom entries featuring buggies, vintage cars, palanquins, and fog effects.",
-    displayOrder: 9,
+      "Concert-ready staging, sound coordination, and lighting built for live singers, orchestras, and cultural shows.",
+    displayOrder: 12,
   },
 ];
 
@@ -323,8 +344,8 @@ export const remove = mutation({
 });
 
 /**
- * ADMIN: Optional one-click starter categories (only runs if database has 0 categories).
- * Never creates demo events or fake images.
+ * ADMIN: Add any missing starter categories from the 12 Celebrations & Events list.
+ * Never overwrites or deletes existing categories, and never creates fake events/images.
  */
 export const seedStarterCategories = mutation({
   args: {},
@@ -332,22 +353,21 @@ export const seedStarterCategories = mutation({
     await requireAdmin(ctx);
 
     const existing = await ctx.db.query("categories").collect();
-    if (existing.length > 0) {
-      throw new Error(
-        "Starter categories can only be added when the categories table is empty."
-      );
-    }
+    const existingSlugs = new Set(existing.map((c) => c.slug));
 
+    let created = 0;
     const now = Date.now();
     for (const cat of STARTER_CATEGORIES) {
+      if (existingSlugs.has(cat.slug)) continue;
       await ctx.db.insert("categories", {
         ...cat,
         visibility: "visible",
         createdAt: now,
         updatedAt: now,
       });
+      created++;
     }
 
-    return { created: STARTER_CATEGORIES.length };
+    return { created };
   },
 });
